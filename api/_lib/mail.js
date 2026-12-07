@@ -1,13 +1,32 @@
-// Envoi d'e-mails transactionnels via Brevo (API HTTP). Sans clé : rien n'est envoyé.
+// Envoi des e-mails depuis le Gmail du salon (SMTP + mot de passe d'application).
+// Repli possible sur Brevo. Sans configuration : rien n'est envoyé (journalisé).
+import nodemailer from 'nodemailer';
 import { SALON_NAME, SALON_ADDRESS, SALON_PHONE, euros, barber } from './config.js';
 import { frLong } from './time.js';
 import { esc } from './http.js';
 
+let transport = null;
+function gmail() {
+  const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
+  if (!user || !pass) return null;
+  transport ||= nodemailer.createTransport({ service: 'gmail', auth: { user, pass: pass.replace(/\s+/g, '') }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 15000 });
+  return transport;
+}
+
 export async function send(to, subject, html) {
+  const list = [].concat(to).filter(Boolean);
+  if (!list.length) return false;
+  const g = gmail();
+  if (g) {
+    try {
+      await g.sendMail({ from: { name: SALON_NAME, address: process.env.GMAIL_USER }, to: list, subject, html });
+      return true;
+    } catch (e) { console.error('Gmail', e.message); return false; }
+  }
   const key = process.env.BREVO_API_KEY;
   const from = process.env.MAIL_FROM;
-  const list = [].concat(to).filter(Boolean);
-  if (!key || !from || !list.length) { console.log('[mail non envoyé]', subject, list.join(', ')); return false; }
+  if (!key || !from) { console.log('[mail non envoyé]', subject, list.join(', ')); return false; }
+  try {
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': key, 'Content-Type': 'application/json', accept: 'application/json' },
@@ -20,7 +39,12 @@ export async function send(to, subject, html) {
   });
   if (!res.ok) console.error('Brevo', res.status, await res.text());
   return res.ok;
+  } catch (e) { console.error('Brevo', e.message); return false; }
 }
+
+export const mailReady = () => !!((process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) || (process.env.BREVO_API_KEY && process.env.MAIL_FROM));
+export const staffInbox = () => process.env.SALON_EMAIL || process.env.GMAIL_USER || '';
+export const test = (to) => send(to, 'Test — e-mails de réservation', wrap('<p>Les e-mails de réservation fonctionnent.</p>'));
 
 const wrap = (inner) => `<div style="background:#111;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#f3eee5">
 <div style="max-width:520px;margin:0 auto;background:#201f1d;border:1px solid #3a3833;padding:32px">
@@ -36,7 +60,7 @@ function details(b) {
     row('Prix', euros(b.price_cents)) + row('Paiement', b.paid ? 'Payé en ligne' : 'Sur place')}</table>`;
 }
 
-const staff = (b) => [process.env.SALON_EMAIL, process.env['EMAIL_' + b.barber.toUpperCase()]].filter(Boolean);
+const staff = (b) => [staffInbox(), process.env['EMAIL_' + b.barber.toUpperCase()]].filter(Boolean);
 
 export async function confirmation(b, site) {
   const link = `${site}/rdv.html?t=${b.token}`;

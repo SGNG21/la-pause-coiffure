@@ -53,8 +53,9 @@ Variables d'environnement Vercel :
 |---|---|
 | `DATABASE_URL` | Connexion Neon Postgres (obligatoire) |
 | `ADMIN_PASSWORD` | Mot de passe de l'espace coiffeur (obligatoire) |
-| `BREVO_API_KEY`, `MAIL_FROM` | Envoi des e-mails (facultatif ; sans eux, aucun e-mail) |
-| `SALON_EMAIL`, `EMAIL_MARWEN`, `EMAIL_MONCEF` | Destinataires des alertes salon |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Envoi des e-mails depuis le Gmail du salon (mot de passe d'application Google) |
+| `SALON_EMAIL`, `EMAIL_MARWEN`, `EMAIL_MONCEF` | Destinataires des alertes (par défaut : `GMAIL_USER`) |
+| `BREVO_API_KEY`, `MAIL_FROM` | Alternative à Gmail (facultatif) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Paiement en ligne (sans eux, « sur place » uniquement) |
 
 Webhook Stripe : `https://<domaine>/api/stripe-webhook`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`.

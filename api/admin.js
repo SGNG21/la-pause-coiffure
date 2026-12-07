@@ -5,7 +5,8 @@ import { busy, shifts, today } from './_lib/slots.js';
 import { toMs, isDate, isTime, addDays } from './_lib/time.js';
 import * as B from './_lib/bookings.js';
 import { refund } from './_lib/stripe.js';
-import { confirmation, cancelled, moved } from './_lib/mail.js';
+import { confirmation, cancelled, moved, mailReady, staffInbox, test as mailTest } from './_lib/mail.js';
+import { stripeEnabled } from './_lib/stripe.js';
 import { json, fail, body, origin, token, handle } from './_lib/http.js';
 
 const h = (s) => createHash('sha256').update(String(s)).digest();
@@ -51,6 +52,7 @@ export const GET = handle(async (request) => {
     barbers: BARBERS.map(({ id, name }) => ({ id, name })),
     services: SERVICES.map(({ id, label, price, dur }) => ({ id, label, price, dur })),
     days, bookings, blocks,
+    setup: { mail: mailReady(), inbox: staffInbox(), stripe: stripeEnabled(), webhook: !!process.env.STRIPE_WEBHOOK_SECRET },
   });
 });
 
@@ -61,6 +63,12 @@ export const POST = handle(async (request) => {
   const site = origin(request);
 
   if (d.action === 'login') return json({ ok: true });
+
+  if (d.action === 'mail-test') {
+    const to = staffInbox();
+    if (!mailReady() || !to) return fail('E-mails non configurés (GMAIL_USER / GMAIL_APP_PASSWORD).');
+    return (await mailTest(to)) ? json({ ok: true, to }) : fail('Échec de l’envoi : vérifiez le mot de passe d’application Gmail.', 502);
+  }
 
   if (d.action === 'block') {
     if (!isDate(d.date) || !isTime(d.start) || !isTime(d.end) || d.end <= d.start) return fail('Horaires invalides');

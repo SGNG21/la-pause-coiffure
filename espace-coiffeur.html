@@ -94,6 +94,11 @@ details.card[open] summary{margin-bottom:1rem}
       '<label class="f">De<input type="time" name="start" step="300" required></label><label class="f">À<input type="time" name="end" step="300" required></label>'+
       '<label class="f">Motif<input name="note" placeholder="Pause, congé…"></label>'+
       '<div style="align-self:end" class="row"><button class="btn btn--gold">Bloquer</button><button class="btn" type="button" id="fullday">Journée entière</button></div></form></details>';
+    var st=DATA.setup||{};
+    h+='<details class="card"'+(OPEN==='cfg'?' open':'')+' data-o="cfg"><summary>Configuration</summary>'+
+      '<p>E-mails : '+(st.mail?'<span class="ok">activés</span> · alertes envoyées à '+esc(st.inbox):'<span class="bad">non configurés</span> (GMAIL_USER et GMAIL_APP_PASSWORD dans Vercel)')+'</p>'+
+      '<p>Paiement en ligne : '+(st.stripe?'<span class="ok">Stripe activé</span>'+(st.webhook?'':' · <span class="warn">webhook non configuré</span>'):'<span class="warn">désactivé</span> (paiement sur place uniquement)')+'</p>'+
+      (st.mail?'<p class="msg"><button class="btn btn--sm" id="mtest">Envoyer un e-mail de test</button></p>':'')+'</details>';
     app.innerHTML=h;bind();
   }
   function item(o){
@@ -130,6 +135,7 @@ details.card[open] summary{margin-bottom:1rem}
       if(!confirm('Annuler le rendez-vous de '+(x?x.name:'')+' ?'+(paid?'\nLe client a payé en ligne : il sera remboursé.':'')+'\nLe client sera prévenu par e-mail.'))return;
       act({action:'cancel',id:b.dataset.cx,refund:paid},'Rendez-vous annulé.');};});
     app.querySelectorAll('[data-mvf]').forEach(function(f){f.onsubmit=function(e){e.preventDefault();var o=fd(f);o.action='move';o.id=f.dataset.mvf;act(o,'Rendez-vous déplacé, client prévenu.');};});
+    var mt=document.getElementById('mtest'); if(mt)mt.onclick=function(){OPEN='cfg';mt.disabled=true;api('POST','',{action:'mail-test'}).then(function(j){MSG='<span class="ok">E-mail de test envoyé à '+esc(j.to)+'.</span>';render();}).catch(function(e){MSG='<span class="bad">'+esc(e.message)+'</span>';render();});};
     var af=document.getElementById('addf'); af.onsubmit=function(e){e.preventDefault();var o=fd(af);o.action='add';o.date=DATE;OPEN='add';act(o,'Rendez-vous ajouté.');};
     var bf=document.getElementById('blkf'); bf.onsubmit=function(e){e.preventDefault();var o=fd(bf);o.action='block';o.date=DATE;act(o,'Créneau bloqué.');};
     document.getElementById('fullday').onclick=function(){var o=fd(bf);act({action:'block',date:DATE,barber:o.barber,start:'00:00',end:'23:59',note:o.note||'Absent'},'Journée bloquée.');};
