@@ -223,6 +223,14 @@ p{margin:0}
 .confirm .ok svg{width:30px;height:30px}
 .confirm h3{font-size:2rem;margin-bottom:.6rem}
 .confirm p{color:var(--muted);max-width:44ch;margin:0 auto}
+.book-fields label.full{grid-column:1/-1}
+.chip[disabled]{opacity:.45;cursor:not-allowed}
+.book-pay{margin-top:1.4rem}
+.book-accept{display:flex;gap:.7rem;align-items:flex-start;margin-top:1.2rem;font-size:.86rem;color:var(--muted);cursor:pointer}
+.book-accept input{accent-color:var(--champagne);width:18px;height:18px;margin-top:.1rem;flex:none}
+#book{scroll-margin-top:90px}
+.book-err{margin-top:1.2rem;color:#e8a49a;font-size:.9rem}
+.book-step .q a{color:var(--champagne-2)}
 .book-disc{text-align:center;margin-top:1.4rem;font-size:.76rem;color:var(--muted)}
 
 /* ===== Avis ===== */
@@ -449,7 +457,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
     <div class="shead reveal" style="text-align:center;align-items:center;margin-inline:auto">
       <p class="eyebrow" style="justify-content:center">Réservation</p>
       <h2>Réservez <em>en quelques secondes</em></h2>
-      <p>Démonstration du parcours — prêt à connecter Planity, Booksy, Treatwell ou le système Sovario.</p>
+      <p>Choisissez votre prestation, votre coiffeur et votre créneau — paiement sur place ou en ligne.</p>
     </div>
     <div class="book-card reveal" id="book">
       <div class="book-top">
@@ -459,7 +467,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
       <div class="book-prog"><i id="bProg"></i></div>
       <div class="book-body" id="bBody"><!-- steps injected --></div>
     </div>
-    <p class="book-disc">Annulation gratuite jusqu'à 48 h avant le rendez-vous ; passé ce délai, le rendez-vous peut seulement être déplacé.<br>Parcours de démonstration — aucune réservation réelle n'est enregistrée.</p>
+    <p class="book-disc">Annulation gratuite jusqu'à 48 h avant le rendez-vous ; passé ce délai, le rendez-vous peut seulement être déplacé.<br>Un lien reçu par e-mail vous permet d'annuler ou de déplacer votre rendez-vous.</p>
   </div>
 </section>
 
@@ -666,87 +674,138 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(sel);}else sel();
   });
 
-  /* ================= Réservation démo ================= */
-  var SERVICES={
-    'Homme':['Coupe — 15 €','Coupe + barbe — 20 €','Contour — 5 €'],
-    'Barbier':['Barbe seule — 7 €','Taille tondeuse zéro — 5 €','Rasage à l’ancienne — 8 €','Gommage visage — 15 €'],
-    'Enfant':['Coupe enfant (-10 ans) — 12 €']
-  };
-  var PROS=['Sans préférence','Marwen','Moncef'];
-  var STATE={cat:null,svc:null,pro:null,date:null,time:null,nom:'',tel:''};
-  var step=1, TITLES=['Catégorie','Prestation','Professionnel','Date','Créneau','Vos coordonnées','Récapitulatif','Confirmation'];
+  /* ================= Réservation en ligne ================= */
+  var API='/api/';
+  var CAT=null, LOADERR=false, SLOTS=null, BUSY=false, ERR='', MOREDAYS=false, DONE=null;
+  var STATE={cat:null,svc:null,pro:null,date:null,time:null,nom:'',tel:'',email:'',pay:'onsite',accept:false};
+  var step=1, TITLES=['Catégorie','Prestation','Coiffeur','Date','Créneau','Vos coordonnées','Paiement','Confirmation'];
   var body=d.getElementById('bBody');
+  var JN=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'], MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  var JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'], ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 
-  function days(){
-    var out=[], names=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'], mon=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-    var base=new Date();
-    for(var i=1;i<=7;i++){var dt=new Date(base);dt.setDate(base.getDate()+i); if(dt.getDay()===0||dt.getDay()===1)continue; out.push({lbl:names[dt.getDay()]+' '+dt.getDate()+' '+mon[dt.getMonth()],key:dt.toISOString().slice(0,10)});}
-    return out;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function dparts(k){var p=k.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+  function dShort(k){var x=dparts(k);return JN[x.getUTCDay()]+' '+x.getUTCDate()+' '+MO[x.getUTCMonth()];}
+  function dLong(k){var x=dparts(k);return JL[x.getUTCDay()]+' '+x.getUTCDate()+' '+ML[x.getUTCMonth()];}
+  function eur(c){return (c/100).toFixed(c%100?2:0).replace('.',',')+' €';}
+  function svc(){return CAT&&CAT.services.filter(function(s){return s.id===STATE.svc;})[0];}
+  function proName(){if(STATE.pro==='any')return 'Sans préférence';var b=CAT&&CAT.barbers.filter(function(x){return x.id===STATE.pro;})[0];return b?b.name:'';}
+  function days(){return CAT?CAT.days.filter(function(x){return STATE.pro==='any'||x.barbers.indexOf(STATE.pro)>-1;}):[];}
+  function chip(k,v,label,sub,extra){return '<button class="chip'+(extra||'')+'" data-pick="'+k+'" data-v="'+esc(v)+'"'+(STATE[k]===v?' aria-pressed="true"':'')+'>'+label+(sub?'<small>'+sub+'</small>':'')+'</button>';}
+  function phoneOk(){return STATE.tel.replace(/\D/g,'').length>=9;}
+  function mailOk(){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(STATE.email.trim());}
+
+  function load(){
+    fetch(API+'availability').then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(j){CAT=j;render();}).catch(function(){LOADERR=true;render();});
   }
-  var TIMES=['9:00','9:45','10:30','11:15','14:00','14:45','15:30','16:15','17:00','17:45'];
+  function loadSlots(){
+    SLOTS=null; render();
+    var q='availability?service='+encodeURIComponent(STATE.svc)+'&barber='+encodeURIComponent(STATE.pro)+'&date='+STATE.date;
+    fetch(API+q).then(function(r){return r.json();}).then(function(j){SLOTS=j.slots||[];render();}).catch(function(){SLOTS=[];ERR='Impossible de charger les créneaux. Réessayez.';render();});
+  }
 
   function render(){
     d.getElementById('bStep').textContent=step;
     d.getElementById('bTitle').textContent=TITLES[step-1];
     d.getElementById('bProg').style.width=(step/8*100)+'%';
     var h='';
+    if(LOADERR){
+      h='<div class="book-step on"><h3>Réservation indisponible</h3><p class="q">La réservation en ligne est momentanément indisponible. Appelez-nous au <a href="tel:+33386000000">03 86 00 00 00</a>.</p></div>';
+      body.innerHTML=h; return;
+    }
+    if(!CAT){body.innerHTML='<div class="book-step on"><p class="q">Chargement…</p></div>';return;}
     if(step===1){
+      var cats=[];CAT.services.forEach(function(s){if(cats.indexOf(s.cat)<0)cats.push(s.cat);});
       h='<div class="book-step on"><h3>Quelle prestation ?</h3><p class="q">Choisissez un univers.</p><div class="choices">'+
-        Object.keys(SERVICES).map(function(c){return '<button class="chip" data-pick="cat" data-v="'+c+'"'+(STATE.cat===c?' aria-pressed="true"':'')+'>'+c+'</button>';}).join('')+'</div></div>';
+        cats.map(function(c){return chip('cat',c,c);}).join('')+'</div></div>';
     } else if(step===2){
-      h='<div class="book-step on"><h3>'+STATE.cat+'</h3><p class="q">Sélectionnez votre prestation.</p><div class="choices">'+
-        SERVICES[STATE.cat].map(function(s){return '<button class="chip" data-pick="svc" data-v="'+s+'"'+(STATE.svc===s?' aria-pressed="true"':'')+'>'+s+'</button>';}).join('')+'</div></div>';
+      h='<div class="book-step on"><h3>'+esc(STATE.cat)+'</h3><p class="q">Sélectionnez votre prestation.</p><div class="choices">'+
+        CAT.services.filter(function(s){return s.cat===STATE.cat;}).map(function(s){return chip('svc',s.id,s.label+' — '+eur(s.price),s.sub);}).join('')+'</div></div>';
     } else if(step===3){
       h='<div class="book-step on"><h3>Avec qui ?</h3><p class="q">Choisissez votre coiffeur.</p><div class="choices">'+
-        PROS.map(function(p){return '<button class="chip" data-pick="pro" data-v="'+p+'"'+(STATE.pro===p?' aria-pressed="true"':'')+'>'+p+'</button>';}).join('')+'</div></div>';
+        chip('pro','any','Sans préférence','Le premier disponible')+CAT.barbers.map(function(b){return chip('pro',b.id,b.name);}).join('')+'</div></div>';
     } else if(step===4){
-      h='<div class="book-step on"><h3>Quel jour ?</h3><p class="q">Prochaines disponibilités (démo).</p><div class="choices">'+
-        days().map(function(x){return '<button class="chip" data-pick="date" data-v="'+x.lbl+'"'+(STATE.date===x.lbl?' aria-pressed="true"':'')+'>'+x.lbl+'</button>';}).join('')+'</div></div>';
+      var ds=days(), lim=MOREDAYS?ds.length:12;
+      h='<div class="book-step on"><h3>Quel jour ?</h3><p class="q">'+esc(proName())+' · '+esc(svc().label)+'</p><div class="choices chips-sm">'+
+        ds.slice(0,lim).map(function(x){return chip('date',x.date,dShort(x.date),'',' time');}).join('')+
+        (ds.length>lim?'<button class="chip time" id="bMore">Plus de dates</button>':'')+'</div></div>';
     } else if(step===5){
-      h='<div class="book-step on"><h3>Quel créneau ?</h3><p class="q">'+(STATE.date||'')+'</p><div class="choices chips-sm">'+
-        TIMES.map(function(t){return '<button class="chip time" data-pick="time" data-v="'+t+'"'+(STATE.time===t?' aria-pressed="true"':'')+'>'+t+'</button>';}).join('')+'</div></div>';
+      h='<div class="book-step on"><h3>Quel créneau ?</h3><p class="q">'+esc(dLong(STATE.date))+'</p>';
+      if(SLOTS===null) h+='<p class="q">Recherche des disponibilités…</p>';
+      else if(!SLOTS.length) h+='<p class="q">Aucun créneau libre ce jour-là. Choisissez une autre date.</p>';
+      else h+='<div class="choices chips-sm">'+SLOTS.map(function(t){return chip('time',t,t.replace(':','h'),'',' time');}).join('')+'</div>';
+      h+='</div>';
     } else if(step===6){
       h='<div class="book-step on"><h3>Vos coordonnées</h3><p class="q">Pour confirmer votre rendez-vous.</p><div class="book-fields">'+
-        '<label>Nom<input id="fNom" type="text" value="'+STATE.nom+'" placeholder="Votre nom"></label>'+
-        '<label>Téléphone<input id="fTel" type="tel" value="'+STATE.tel+'" placeholder="06 ..."></label></div></div>';
+        '<label>Nom<input id="fNom" type="text" autocomplete="name" value="'+esc(STATE.nom)+'" placeholder="Votre nom"></label>'+
+        '<label>Téléphone<input id="fTel" type="tel" autocomplete="tel" value="'+esc(STATE.tel)+'" placeholder="06 ..."></label>'+
+        '<label class="full">E-mail<input id="fMail" type="email" autocomplete="email" value="'+esc(STATE.email)+'" placeholder="Pour recevoir la confirmation"></label></div></div>';
     } else if(step===7){
-      h='<div class="book-step on"><h3>Récapitulatif</h3><p class="q">Vérifiez avant de confirmer.</p><div class="recap">'+
-        row2('Univers',STATE.cat)+row2('Prestation',STATE.svc)+row2('Professionnel',STATE.pro)+row2('Date',STATE.date)+row2('Créneau',STATE.time)+row2('Nom',STATE.nom||'—')+row2('Téléphone',STATE.tel||'—')+'</div></div>';
+      var s=svc();
+      h='<div class="book-step on"><h3>Récapitulatif</h3><p class="q">Vérifiez puis choisissez votre mode de paiement.</p><div class="recap">'+
+        row2('Prestation',s.label)+row2('Coiffeur',proName())+row2('Date',dLong(STATE.date))+row2('Heure',STATE.time.replace(':','h'))+row2('Prix',eur(s.price))+row2('Nom',STATE.nom)+row2('Téléphone',STATE.tel)+row2('E-mail',STATE.email)+'</div>'+
+        '<div class="choices book-pay">'+chip('pay','onsite','Payer sur place','Le jour du rendez-vous')+
+        (CAT.online?chip('pay','online','Payer en ligne','Carte bancaire · paiement sécurisé'):'<button class="chip" disabled>Payer en ligne<small>Bientôt disponible</small></button>')+'</div>'+
+        '<label class="book-accept"><input type="checkbox" id="fAcc"'+(STATE.accept?' checked':'')+'> <span>J’ai bien noté que l’annulation est possible jusqu’à 48 h avant le rendez-vous ; passé ce délai, il peut seulement être déplacé.</span></label></div>';
     } else {
       h='<div class="book-step on"><div class="confirm"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 13l4 4L19 7"/></svg></div>'+
-        '<h3>Demande envoyée</h3><p>Merci '+(STATE.nom||'')+' ! Votre demande pour <b>'+(STATE.svc||'')+'</b> le <b>'+(STATE.date||'')+' à '+(STATE.time||'')+'</b> est bien prise en compte (démonstration). Le salon vous confirmera le créneau.</p>'+
-        '<div class="book-nav" style="justify-content:center"><button class="btn btn--line" id="bReset">Nouvelle simulation</button></div></div></div>';
+        '<h3>Rendez-vous confirmé</h3><p>Merci '+esc(STATE.nom)+' ! <b>'+esc(svc().label)+'</b> le <b>'+esc(dLong(STATE.date))+' à '+STATE.time.replace(':','h')+'</b>'+(DONE&&DONE.barber?' avec '+esc((CAT.barbers.filter(function(b){return b.id===DONE.barber;})[0]||{}).name||''):'')+'. Un e-mail de confirmation vous a été envoyé.</p>'+
+        '<div class="book-nav" style="justify-content:center;flex-wrap:wrap"><a class="btn btn--line" href="/rdv.html?t='+encodeURIComponent(DONE?DONE.token:'')+'">Gérer mon rendez-vous</a><button class="btn btn--line" id="bReset">Nouvelle réservation</button></div></div></div>';
     }
-    // nav buttons (except confirmation)
+    if(ERR) h+='<p class="book-err" role="alert">'+esc(ERR)+'</p>';
     if(step<8){
+      var last=step===7, s7=svc();
       h+='<div class="book-nav">'+
-        '<button class="btn btn--line" id="bBack"'+(step===1?' disabled':'')+'>Retour</button>'+
-        '<button class="btn btn--gold" id="bNext"'+(canNext()?'':' disabled')+'>'+(step===7?'Confirmer':'Continuer')+'</button></div>';
+        '<button class="btn btn--line" id="bBack"'+(step===1||BUSY?' disabled':'')+'>Retour</button>'+
+        '<button class="btn btn--gold" id="bNext"'+(canNext()&&!BUSY?'':' disabled')+'>'+(BUSY?'Patientez…':last?(STATE.pay==='online'?'Payer '+eur(s7.price):'Confirmer'):'Continuer')+'</button></div>';
     }
     body.innerHTML=h;
     bind();
   }
-  function row2(k,v){return '<div><span class="k">'+k+'</span><span class="v">'+(v||'—')+'</span></div>';}
+  function row2(k,v){return '<div><span class="k">'+k+'</span><span class="v">'+esc(v||'—')+'</span></div>';}
   function canNext(){
     if(step===1)return!!STATE.cat; if(step===2)return!!STATE.svc; if(step===3)return!!STATE.pro;
-    if(step===4)return!!STATE.date; if(step===5)return!!STATE.time; if(step===6)return true; if(step===7)return true; return false;
+    if(step===4)return!!STATE.date; if(step===5)return!!STATE.time;
+    if(step===6)return STATE.nom.trim().length>=2&&phoneOk()&&mailOk();
+    if(step===7)return STATE.accept&&(STATE.pay==='onsite'||CAT.online); return false;
+  }
+  function top(){var c=d.getElementById('book');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth',block:'start'});}
+  function submit(){
+    BUSY=true;ERR='';render();
+    fetch(API+'book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      service:STATE.svc,barber:STATE.pro,date:STATE.date,time:STATE.time,name:STATE.nom,phone:STATE.tel,email:STATE.email,pay:STATE.pay,accept:STATE.accept})})
+    .then(function(r){return r.json().then(function(j){return{st:r.status,j:j};});})
+    .then(function(x){
+      BUSY=false;
+      if(x.j.checkout){location.href=x.j.checkout;return;}
+      if(x.st===200&&x.j.ok){DONE=x.j;step=8;render();top();return;}
+      ERR=x.j.error||'La réservation a échoué.';
+      if(x.st===409){STATE.time=null;step=5;loadSlots();return;}
+      render();
+    }).catch(function(){BUSY=false;ERR='Connexion impossible. Réessayez.';render();});
   }
   function bind(){
     body.querySelectorAll('[data-pick]').forEach(function(b){b.addEventListener('click',function(){
-      var k=b.dataset.pick, v=b.dataset.v;
-      if(k==='cat'){ if(STATE.cat!==v){STATE.svc=null;} STATE.cat=v; }
-      else STATE[k]=v;
-      render();
+      var k=b.dataset.pick, v=b.dataset.v; ERR='';
+      if(k==='cat'&&STATE.cat!==v){STATE.svc=null;STATE.time=null;}
+      if((k==='svc'||k==='pro')&&STATE[k]!==v){STATE.time=null;if(k==='pro')STATE.date=null;}
+      if(k==='date'&&STATE.date!==v)STATE.time=null;
+      STATE[k]=v; render();
     });});
-    var nom=body.querySelector('#fNom'), tel=body.querySelector('#fTel');
-    if(nom) nom.addEventListener('input',function(){STATE.nom=nom.value;});
-    if(tel) tel.addEventListener('input',function(){STATE.tel=tel.value;});
+    var more=body.querySelector('#bMore'); if(more) more.addEventListener('click',function(){MOREDAYS=true;render();});
+    [['#fNom','nom'],['#fTel','tel'],['#fMail','email']].forEach(function(p){var el=body.querySelector(p[0]);if(el)el.addEventListener('input',function(){STATE[p[1]]=el.value;var nx=body.querySelector('#bNext');if(nx)nx.disabled=!canNext();});});
+    var acc=body.querySelector('#fAcc'); if(acc) acc.addEventListener('change',function(){STATE.accept=acc.checked;render();});
     var nx=body.querySelector('#bNext'), bk=body.querySelector('#bBack'), rs=body.querySelector('#bReset');
-    if(nx) nx.addEventListener('click',function(){ if(step===6){STATE.nom=(body.querySelector('#fNom')||{}).value||STATE.nom;STATE.tel=(body.querySelector('#fTel')||{}).value||STATE.tel;} if(step<8)step++; render(); });
-    if(bk) bk.addEventListener('click',function(){ if(step>1)step--; render(); });
-    if(rs) rs.addEventListener('click',function(){STATE={cat:null,svc:null,pro:null,date:null,time:null,nom:'',tel:''};step=1;render();});
+    if(nx) nx.addEventListener('click',function(){
+      ERR='';
+      if(step===7){submit();return;}
+      step++; if(step===5)loadSlots(); else render(); top();
+    });
+    if(bk) bk.addEventListener('click',function(){ERR=''; if(step>1)step--; if(step===5)loadSlots(); else render(); top(); });
+    if(rs) rs.addEventListener('click',function(){STATE={cat:null,svc:null,pro:null,date:null,time:null,nom:STATE.nom,tel:STATE.tel,email:STATE.email,pay:'onsite',accept:false};DONE=null;step=1;render();});
   }
-  render();
+  render(); load();
 })();
 </script>
 

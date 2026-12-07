@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Espace coiffeur — La Pause Coiffure</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Hanken+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css?v=1">
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;margin-top:1.2rem}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1.2rem}
+.col h2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.2rem}
+.col h2 small{font-family:var(--ui);font-size:.75rem;color:var(--muted)}
+.it{border:1px solid var(--line);border-left:3px solid var(--champagne);border-radius:2px;padding:.75rem .9rem;margin-top:.7rem;background:var(--carbone)}
+.it.blk{border-left-color:#666;background:repeating-linear-gradient(45deg,#151514 0 8px,#191918 8px 16px)}
+.it.cx{opacity:.5;border-left-color:var(--red)}
+.it.pend{border-left-color:#d9b25c}
+.it .h{display:flex;justify-content:space-between;gap:.6rem;font-variant-numeric:tabular-nums}
+.it .t{font-weight:500;color:var(--champagne-2)}
+.it .s{font-size:.9rem}
+.it .c{font-size:.85rem;color:var(--muted)}
+.it .a{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.it form{margin-top:.6rem}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.empty{color:var(--muted);font-size:.9rem;margin-top:.8rem}
+details.card summary{cursor:pointer;font-family:var(--display);font-size:1.2rem}
+details.card[open] summary{margin-bottom:1rem}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">La <b>Pause</b> Coiffure</a><span class="muted" style="font-size:.8rem;letter-spacing:.14em;text-transform:uppercase">Espace coiffeur</span></header>
+<main class="wrap wide" id="app"></main>
+<script>
+(function(){
+  var app=document.getElementById('app'), KEY=sessionStorage.getItem('lpc-admin')||'', DATA=null, MSG='', OPEN=null;
+  var tz='Europe/Paris';
+  function todayKey(){var p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});return p.year+'-'+p.month+'-'+p.day;}
+  var DATE=todayKey();
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function eur(c){c=Number(c);return (c/100).toFixed(c%100?2:0).replace('.',',')+' €';}
+  var tf=new Intl.DateTimeFormat('fr-FR',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
+  function hm(ms){return tf.format(new Date(Number(ms))).replace(':','h');}
+  function hmv(ms){return tf.format(new Date(Number(ms)));}
+  var df=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  function dLong(k){var p=k.split('-');return df.format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])));}
+  function shift(k,n){var p=k.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)).toISOString().slice(0,10);}
+  function api(method,path,data){
+    return fetch('/api/admin'+(path||''),{method:method,headers:{'Content-Type':'application/json','x-admin-key':KEY},body:data?JSON.stringify(data):undefined})
+      .then(function(r){return r.json().then(function(j){if(r.status===401){KEY='';sessionStorage.removeItem('lpc-admin');}if(!r.ok)throw new Error(j.error||'Erreur');return j;});});
+  }
+
+  function login(err){
+    app.innerHTML='<div class="card" style="max-width:420px;margin:8vh auto 0"><h1>Espace coiffeur</h1><p class="muted">Accès réservé à l’équipe du salon.</p>'+
+      '<form id="lf" style="margin-top:1.2rem;display:grid;gap:1rem"><label class="f">Mot de passe<input type="password" id="pw" autocomplete="current-password" required></label>'+
+      '<button class="btn btn--gold">Entrer</button>'+(err?'<p class="bad">'+esc(err)+'</p>':'')+'</form></div>';
+    document.getElementById('pw').focus();
+    document.getElementById('lf').onsubmit=function(e){e.preventDefault();KEY=document.getElementById('pw').value;
+      api('POST','',{action:'login'}).then(function(){sessionStorage.setItem('lpc-admin',KEY);load();}).catch(function(er){login(er.message);});};
+  }
+  function load(){
+    return api('GET','?date='+DATE+'&days=1').then(function(j){DATA=j;render();}).catch(function(e){if(!KEY)login(e.message);else{MSG='<span class="bad">'+esc(e.message)+'</span>';render();}});
+  }
+  function act(data,okMsg){
+    return api('POST','',data).then(function(){MSG='<span class="ok">'+okMsg+'</span>';OPEN=null;return load();}).catch(function(e){MSG='<span class="bad">'+esc(e.message)+'</span>';render();});
+  }
+  function render(){
+    if(!DATA)return;
+    var day=DATA.days[0];
+    var h='<div class="bar"><div><h1 style="margin:0;text-transform:capitalize">'+dLong(DATE)+'</h1></div><div class="row">'+
+      '<button class="btn btn--sm" id="prev">‹ Veille</button><button class="btn btn--sm" id="tod">Aujourd’hui</button><button class="btn btn--sm" id="next">Lendemain ›</button>'+
+      '<input type="date" id="dp" value="'+DATE+'"><button class="btn btn--sm" id="out">Déconnexion</button></div></div>';
+    if(MSG)h+='<p class="msg">'+MSG+'</p>';
+    h+='<div class="cols">'+DATA.barbers.map(function(b){
+      var sh=day.shifts[b.id]||[];
+      var items=DATA.bookings.filter(function(x){return x.barber===b.id;}).map(function(x){return {k:'b',s:+x.s,x:x};})
+        .concat(DATA.blocks.filter(function(x){return x.barber===b.id;}).map(function(x){return {k:'k',s:+x.s,x:x};}))
+        .sort(function(a,c){return a.s-c.s;});
+      return '<section class="col"><h2>'+esc(b.name)+'<small>'+(sh.length?sh.map(function(p){return hm(p[0])+' – '+hm(p[1]);}).join(' · '):'Ne travaille pas')+'</small></h2>'+
+        '<p class="c muted" style="font-size:.85rem">'+DATA.bookings.filter(function(x){return x.barber===b.id&&x.status==='confirmed';}).length+' rendez-vous</p>'+
+        (items.length?items.map(item).join(''):'<p class="empty">Aucun rendez-vous.</p>')+'</section>';
+    }).join('')+'</div>';
+    var opts=DATA.barbers.map(function(b){return '<option value="'+b.id+'">'+esc(b.name)+'</option>';}).join('');
+    h+='<details class="card"'+(OPEN==='add'?' open':'')+' data-o="add"><summary>Ajouter un rendez-vous (téléphone, sur place)</summary><form id="addf" class="grid2">'+
+      '<label class="f">Prestation<select name="service">'+DATA.services.map(function(s){return '<option value="'+s.id+'">'+esc(s.label)+' · '+eur(s.price)+' · '+s.dur+' min</option>';}).join('')+'</select></label>'+
+      '<label class="f">Coiffeur<select name="barber">'+opts+'</select></label><label class="f">Heure<input type="time" name="time" step="300" required></label>'+
+      '<label class="f">Nom<input name="name" required></label><label class="f">Téléphone<input name="phone" type="tel"></label><label class="f">E-mail (facultatif)<input name="email" type="email"></label>'+
+      '<div style="align-self:end"><button class="btn btn--gold">Ajouter</button></div></form></details>';
+    h+='<details class="card"'+(OPEN==='blk'?' open':'')+' data-o="blk"><summary>Bloquer un créneau (pause, absence, congé)</summary><form id="blkf" class="grid2">'+
+      '<label class="f">Coiffeur<select name="barber"><option value="all">Les deux</option>'+opts+'</select></label>'+
+      '<label class="f">De<input type="time" name="start" step="300" required></label><label class="f">À<input type="time" name="end" step="300" required></label>'+
+      '<label class="f">Motif<input name="note" placeholder="Pause, congé…"></label>'+
+      '<div style="align-self:end" class="row"><button class="btn btn--gold">Bloquer</button><button class="btn" type="button" id="fullday">Journée entière</button></div></form></details>';
+    app.innerHTML=h;bind();
+  }
+  function item(o){
+    var x=o.x;
+    if(o.k==='k')return '<div class="it blk"><div class="h"><span class="t">'+hm(x.s)+' – '+hm(x.e)+'</span><span class="c">Bloqué</span></div>'+(x.note?'<div class="c">'+esc(x.note)+'</div>':'')+
+      '<div class="a"><button class="btn btn--sm" data-unblock="'+x.id+'">Débloquer</button></div></div>';
+    var cls=x.status==='cancelled'?' cx':x.status==='pending_payment'?' pend':'';
+    var pay=x.status==='cancelled'?'<span class="bad">Annulé'+(x.refunded==='t'||x.refunded===true||x.refunded==='true'?' · remboursé':'')+'</span>':x.status==='pending_payment'?'<span class="warn">Paiement en cours</span>':(String(x.paid)==='t'||x.paid===true||x.paid==='true')?'<span class="ok">Payé en ligne</span>':'À régler sur place';
+    var h='<div class="it'+cls+'"><div class="h"><span class="t">'+hm(x.s)+' – '+hm(x.e)+'</span><span class="c">'+eur(x.price_cents)+'</span></div>'+
+      '<div class="s">'+esc(x.service_label)+'</div><div class="c">'+esc(x.name)+(x.phone?' · <a href="tel:'+esc(x.phone.replace(/\s/g,''))+'">'+esc(x.phone)+'</a>':'')+'</div><div class="c">'+pay+'</div>';
+    if(x.status==='confirmed'){
+      h+='<div class="a"><button class="btn btn--sm" data-mv="'+x.id+'">Déplacer</button><button class="btn btn--sm btn--danger" data-cx="'+x.id+'">Annuler</button></div>';
+      if(OPEN==='mv'+x.id){
+        h+='<form data-mvf="'+x.id+'" class="grid2"><label class="f">Date<input type="date" name="date" value="'+DATE+'" required></label><label class="f">Heure<input type="time" name="time" step="300" value="'+hmv(x.s)+'" required></label>'+
+          '<label class="f">Coiffeur<select name="barber">'+DATA.barbers.map(function(b){return '<option value="'+b.id+'"'+(b.id===x.barber?' selected':'')+'>'+esc(b.name)+'</option>';}).join('')+'</select></label>'+
+          '<div style="align-self:end"><button class="btn btn--sm btn--gold">Valider</button></div></form>';
+      }
+    }
+    return h+'</div>';
+  }
+  function fd(f){var o={};new FormData(f).forEach(function(v,k){o[k]=v;});return o;}
+  function bind(){
+    function go(n){DATE=n===0?todayKey():shift(DATE,n);MSG='';OPEN=null;load();}
+    document.getElementById('prev').onclick=function(){go(-1);};
+    document.getElementById('next').onclick=function(){go(1);};
+    document.getElementById('tod').onclick=function(){go(0);};
+    document.getElementById('dp').onchange=function(e){if(e.target.value){DATE=e.target.value;MSG='';load();}};
+    document.getElementById('out').onclick=function(){sessionStorage.removeItem('lpc-admin');KEY='';login();};
+    app.querySelectorAll('details[data-o]').forEach(function(dt){dt.ontoggle=function(){if(dt.open)OPEN=dt.dataset.o;else if(OPEN===dt.dataset.o)OPEN=null;};});
+    app.querySelectorAll('[data-unblock]').forEach(function(b){b.onclick=function(){act({action:'unblock',id:b.dataset.unblock},'Créneau débloqué.');};});
+    app.querySelectorAll('[data-mv]').forEach(function(b){b.onclick=function(){OPEN=OPEN==='mv'+b.dataset.mv?null:'mv'+b.dataset.mv;render();};});
+    app.querySelectorAll('[data-cx]').forEach(function(b){b.onclick=function(){
+      var x=DATA.bookings.filter(function(y){return y.id===b.dataset.cx;})[0], paid=x&&(String(x.paid)==='t'||x.paid===true||x.paid==='true');
+      if(!confirm('Annuler le rendez-vous de '+(x?x.name:'')+' ?'+(paid?'\nLe client a payé en ligne : il sera remboursé.':'')+'\nLe client sera prévenu par e-mail.'))return;
+      act({action:'cancel',id:b.dataset.cx,refund:paid},'Rendez-vous annulé.');};});
+    app.querySelectorAll('[data-mvf]').forEach(function(f){f.onsubmit=function(e){e.preventDefault();var o=fd(f);o.action='move';o.id=f.dataset.mvf;act(o,'Rendez-vous déplacé, client prévenu.');};});
+    var af=document.getElementById('addf'); af.onsubmit=function(e){e.preventDefault();var o=fd(af);o.action='add';o.date=DATE;OPEN='add';act(o,'Rendez-vous ajouté.');};
+    var bf=document.getElementById('blkf'); bf.onsubmit=function(e){e.preventDefault();var o=fd(bf);o.action='block';o.date=DATE;act(o,'Créneau bloqué.');};
+    document.getElementById('fullday').onclick=function(){var o=fd(bf);act({action:'block',date:DATE,barber:o.barber,start:'00:00',end:'23:59',note:o.note||'Absent'},'Journée bloquée.');};
+  }
+  if(KEY)load();else login();
+  setInterval(function(){if(KEY&&DATA&&!OPEN&&document.visibilityState==='visible')load();},60000);
+})();
+</script>
+</body>
+</html>

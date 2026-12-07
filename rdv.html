@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mon rendez-vous — La Pause Coiffure</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Hanken+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css?v=1">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">La <b>Pause</b> Coiffure</a><a class="btn btn--sm" href="tel:+33386000000">Appeler</a></header>
+<main class="wrap">
+  <h1>Mon rendez-vous</h1>
+  <div id="app"><p class="muted">Chargement…</p></div>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), T=q.get('t'), app=document.getElementById('app');
+  var B=null, DAYS=[], MOVE=false, MDATE=null, MSLOTS=null, MTIME=null, MSG='', BUSY=false, tries=0;
+  var JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],JN=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  var NAMES={marwen:'Marwen',moncef:'Moncef'};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function eur(c){return (c/100).toFixed(c%100?2:0).replace('.',',')+' €';}
+  var fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  function when(ms){return fmt.format(new Date(ms)).replace(':','h');}
+  function dp(k){var p=k.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+  function dShort(k){var x=dp(k);return JN[x.getUTCDay()]+' '+x.getUTCDate()+' '+MO[x.getUTCMonth()];}
+  function api(method,path,data){return fetch('/api/'+path,{method:method,headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erreur');return j;});});}
+
+  function load(){
+    api('GET','booking?t='+encodeURIComponent(T)).then(function(j){
+      B=j.booking;DAYS=j.days||[];
+      if(q.get('paid')&&B.status==='pending_payment'&&tries++<6){render();setTimeout(load,2500);return;}
+      render();
+    }).catch(function(e){app.innerHTML='<div class="card"><p>'+esc(e.message)+'</p><p class="msg"><a href="/#reservation">Prendre un rendez-vous</a></p></div>';});
+  }
+  function status(){
+    if(B.status==='confirmed')return '<span class="badge ok">Confirmé</span>';
+    if(B.status==='cancelled')return '<span class="badge bad">Annulé</span>';
+    if(B.status==='pending_payment')return '<span class="badge warn">Paiement en cours</span>';
+    return '<span class="badge bad">Non finalisé</span>';
+  }
+  function row(k,v){return '<div><span class="k">'+k+'</span><span>'+esc(v)+'</span></div>';}
+  function render(){
+    var h='<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">'+esc(B.service_label)+'</h2>'+status()+'</div>'+
+      '<div class="recap">'+row('Date',when(B.start))+row('Coiffeur',NAMES[B.barber]||B.barber)+row('Prix',eur(B.price_cents))+
+      row('Paiement',B.paid?(B.refunded?'Payé en ligne · remboursé':'Payé en ligne'):'Sur place')+row('Nom',B.name)+'</div>';
+    if(B.status==='pending_payment') h+='<p class="muted">Nous attendons la confirmation de votre paiement…</p>';
+    if(B.status==='expired') h+='<p class="muted">Le paiement n’a pas été finalisé : ce créneau n’est pas réservé.</p><p class="msg"><a class="btn btn--gold" href="/#reservation">Choisir un créneau</a></p>';
+    if(B.status==='confirmed'){
+      h+='<p class="muted" style="font-size:.88rem">'+(B.can_cancel?'Annulation gratuite jusqu’à 48 h avant le rendez-vous.':'Moins de 48 h avant le rendez-vous : l’annulation n’est plus possible, mais vous pouvez le déplacer.')+'</p>';
+      h+='<div class="row" style="margin-top:1.2rem">'+(B.can_move?'<button class="btn" id="mv">Déplacer</button>':'')+(B.can_cancel?'<button class="btn btn--danger" id="cx">Annuler le rendez-vous</button>':'')+'</div>';
+    }
+    if(MOVE){
+      h+='<div style="margin-top:1.6rem"><h2>Nouvelle date</h2><div class="chips">'+DAYS.slice(0,24).map(function(k){return '<button class="chip" data-d="'+k+'"'+(MDATE===k?' aria-pressed="true"':'')+'>'+dShort(k)+'</button>';}).join('')+'</div>';
+      if(MDATE){
+        if(MSLOTS===null)h+='<p class="muted">Recherche des créneaux…</p>';
+        else if(!MSLOTS.length)h+='<p class="muted">Aucun créneau libre ce jour-là.</p>';
+        else h+='<h2 style="margin-top:1rem">Heure</h2><div class="chips">'+MSLOTS.map(function(t){return '<button class="chip" data-t="'+t+'"'+(MTIME===t?' aria-pressed="true"':'')+'>'+t.replace(':','h')+'</button>';}).join('')+'</div>';
+      }
+      h+='<div class="row" style="margin-top:1rem"><button class="btn btn--gold" id="mvok"'+(MTIME&&!BUSY?'':' disabled')+'>Confirmer le déplacement</button><button class="btn" id="mvx">Fermer</button></div></div>';
+    }
+    if(MSG)h+='<p class="msg">'+MSG+'</p>';
+    h+='</div><p class="msg muted" style="text-align:center"><a href="/">Retour au site</a></p>';
+    app.innerHTML=h;bind();
+  }
+  function bind(){
+    var mv=document.getElementById('mv'),cx=document.getElementById('cx'),ok=document.getElementById('mvok'),x=document.getElementById('mvx');
+    if(mv)mv.onclick=function(){MOVE=true;MSG='';render();};
+    if(x)x.onclick=function(){MOVE=false;MDATE=MTIME=null;render();};
+    app.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){MDATE=b.dataset.d;MTIME=null;MSLOTS=null;render();
+      api('GET','booking?t='+encodeURIComponent(T)+'&date='+MDATE).then(function(j){MSLOTS=j.slots;render();}).catch(function(){MSLOTS=[];render();});};});
+    app.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){MTIME=b.dataset.t;render();};});
+    if(ok)ok.onclick=function(){BUSY=true;render();api('POST','booking',{t:T,action:'move',date:MDATE,time:MTIME}).then(function(j){B=j.booking;MOVE=false;MDATE=MTIME=null;BUSY=false;MSG='<span class="ok">Rendez-vous déplacé. Un e-mail de confirmation vous a été envoyé.</span>';render();})
+      .catch(function(e){BUSY=false;MSG='<span class="bad">'+esc(e.message)+'</span>';MTIME=null;MSLOTS=null;render();if(MDATE)api('GET','booking?t='+encodeURIComponent(T)+'&date='+MDATE).then(function(j){MSLOTS=j.slots;render();});});};
+    if(cx)cx.onclick=function(){
+      if(!confirm('Annuler ce rendez-vous ?'+(B.paid?' Le paiement sera remboursé.':'')))return;
+      api('POST','booking',{t:T,action:'cancel'}).then(function(j){B=j.booking;MSG='<span class="ok">Rendez-vous annulé.'+(B.refunded?' Le remboursement est en cours.':'')+'</span>';render();})
+        .catch(function(e){MSG='<span class="bad">'+esc(e.message)+'</span>';render();});
+    };
+  }
+  if(!T){app.innerHTML='<div class="card"><p>Lien incomplet. Utilisez le lien reçu par e-mail.</p></div>';return;}
+  if(q.get('cancelled')) api('POST','booking',{t:T,action:'abandon'}).then(load).catch(load); else load();
+})();
+</script>
+</body>
+</html>

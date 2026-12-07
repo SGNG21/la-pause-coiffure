@@ -38,3 +38,23 @@ favicon.svg  robots.txt  sitemap.xml  vercel.json
 ## Notes SEO
 - 1 `<h1>` par page, hiérarchie Hn propre, `alt` sur toutes les images.
 - Pensez à déclarer le site dans **Google Search Console** et à créer/valider la fiche **Google Business Profile** (lien déjà pointé dans le footer).
+
+## Réservation en ligne
+
+- `api/` : fonctions Vercel (Node, sans dépendance) — `availability`, `book`, `booking`, `admin`, `stripe-webhook`.
+- `api/_lib/config.js` : prestations, prix, **durées**, coiffeurs et **horaires** (à ajuster ici).
+- `rdv.html` : page client (lien reçu par e-mail) pour annuler (≥ 48 h) ou déplacer.
+- `espace-coiffeur.html` : planning du jour par coiffeur, ajout de RDV téléphone, blocages, déplacement/annulation.
+- `db/schema.sql` : schéma Postgres (Neon).
+
+Variables d'environnement Vercel :
+
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | Connexion Neon Postgres (obligatoire) |
+| `ADMIN_PASSWORD` | Mot de passe de l'espace coiffeur (obligatoire) |
+| `BREVO_API_KEY`, `MAIL_FROM` | Envoi des e-mails (facultatif ; sans eux, aucun e-mail) |
+| `SALON_EMAIL`, `EMAIL_MARWEN`, `EMAIL_MONCEF` | Destinataires des alertes salon |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Paiement en ligne (sans eux, « sur place » uniquement) |
+
+Webhook Stripe : `https://<domaine>/api/stripe-webhook`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`.
