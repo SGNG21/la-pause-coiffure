@@ -1,4 +1,4 @@
-# LA Pause — Site vitrine (Joigny, 89)
+# La Pause Coiffure — Site vitrine (Joigny, 89)
 
 Site **statique multipage** (HTML/CSS/JS, sans build) — salon de coiffure homme & femme et barbier.
 Optimisé SEO local (Joigny / Yonne 89) : `<head>` complet par page, Open Graph, JSON-LD `HairSalon`,
