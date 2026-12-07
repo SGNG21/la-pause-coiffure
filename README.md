@@ -13,7 +13,8 @@ galerie.html        Galerie
 contact.html        Contact / horaires / accès / avis
 assets/style.css    styles partagés
 assets/app.js       interactions (menu, lightbox, horaires du jour, copier tel)
-assets/img/         images
+assets/img/         images du site en WebP (version HD + variantes -800 / -1200, -1600 pour le hero) + og.jpg
+assets/originals/   JPG HD originaux (non déployés, cf. .vercelignore)
 favicon.svg  robots.txt  sitemap.xml  vercel.json
 ```
 
