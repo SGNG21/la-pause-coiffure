@@ -37,3 +37,7 @@ input,select{background:var(--carbone);border:1px solid var(--line);border-radiu
 input:focus,select:focus{outline:none;border-color:var(--champagne)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
 @media (max-width:600px){.recap div{flex-direction:column;gap:.1rem}}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtO .3s ease both}::view-transition-new(root){animation:vtI .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes vtO{to{opacity:0}}@keyframes vtI{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

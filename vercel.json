@@ -32,5 +32,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/le-salon(.html)?",
+      "destination": "/#salon",
+      "permanent": true
+    },
+    {
+      "source": "/prestations(.html)?",
+      "destination": "/#prestations",
+      "permanent": true
+    },
+    {
+      "source": "/galerie(.html)?",
+      "destination": "/#galerie",
+      "permanent": true
+    },
+    {
+      "source": "/contact(.html)?",
+      "destination": "/#contact",
+      "permanent": true
+    }
   ]
 }

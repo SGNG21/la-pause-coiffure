@@ -1,22 +1,25 @@
 # La Pause Coiffure — Site vitrine (Joigny, 89)
 
-Site **statique multipage** (HTML/CSS/JS, sans build) — salon de coiffure homme & femme et barbier.
-Optimisé SEO local (Joigny / Yonne 89) : `<head>` complet par page, Open Graph, JSON-LD `HairSalon`,
-`sitemap.xml`, `robots.txt`, images en vrais fichiers, responsive + barre d'action mobile.
+Site **statique** (HTML/CSS/JS, sans build) — salon de coiffure homme, enfant et barbier, avec réservation en ligne.
+Optimisé SEO local (Joigny / Yonne 89) : Open Graph, JSON-LD `HairSalon` (prestations, équipe, FAQ),
+`sitemap.xml`, `robots.txt`, images WebP responsives, barre d'action mobile.
 
 ## Structure
 ```
-index.html          Accueil
-le-salon.html       Le salon
-prestations.html    Prestations & tarifs
-galerie.html        Galerie
-contact.html        Contact / horaires / accès / avis
-assets/style.css    styles partagés
-assets/app.js       interactions (menu, lightbox, horaires du jour, copier tel)
-assets/img/         images du site en WebP (version HD + variantes -800 / -1200, -1600 pour le hero) + og.jpg
-assets/originals/   JPG HD originaux (non déployés, cf. .vercelignore)
+index.html            Page unique : salon, univers, galerie, carte, équipe, réservation, avis, FAQ, contact
+rdv.html              Gestion du rendez-vous par le client (lien e-mail)
+espace-coiffeur.html  Planning des coiffeurs (mot de passe)
+api/                  Fonctions Vercel de réservation (voir plus bas)
+assets/app.css        Styles des pages rdv / espace coiffeur
+assets/img/           Images WebP (HD + variantes -800 / -1200, -1600 pour le hero) + og.jpg
+assets/originals/     JPG HD originaux (non déployés, cf. .vercelignore)
 favicon.svg  robots.txt  sitemap.xml  vercel.json
 ```
+Les anciennes pages (le-salon, prestations, galerie, contact) redirigent en 301 vers les sections de l'accueil.
+
+### Portraits de l'équipe
+Déposer `assets/img/marwen.webp` et `assets/img/moncef.webp` (format 4:5) puis remplacer le monogramme
+dans la section `#equipe` par une balise `<img>`.
 
 ## Déploiement (GitHub → Vercel)
 1. `git init && git add . && git commit -m "init LA Pause"`
@@ -28,15 +31,14 @@ favicon.svg  robots.txt  sitemap.xml  vercel.json
 
 ## À personnaliser avant mise en ligne (chercher/remplacer)
 - **Téléphone** : `03 86 00 00 00` et le lien `tel:+33386000000` (barre mobile)
-- **Adresse** : `12 rue Gabriel Cortel` (contact.html, footer, JSON-LD)
+- **Adresse** : `12 rue Gabriel Cortel` (index.html : contact, footer, JSON-LD)
 - **Domaine** : `https://www.lapause-joigny.fr` (balises canonical, OG, sitemap, robots)
-- **Tarifs** : prestations.html + le JSON-LD de chaque page
+- **Tarifs** : `api/_lib/config.js` (réservation) + la carte et le JSON-LD de index.html
 - **Avis clients** : exemples à remplacer par de vrais avis
-- **Réservation** : bouton « Réserver une place » (contact.html) → brancher Planity / Treatwell
 - **og.jpg** : image de partage réseaux sociaux (1200×630) si besoin
 
 ## Notes SEO
-- 1 `<h1>` par page, hiérarchie Hn propre, `alt` sur toutes les images.
+- 1 `<h1>`, hiérarchie Hn propre, `alt` sur toutes les images.
 - Pensez à déclarer le site dans **Google Search Console** et à créer/valider la fiche **Google Business Profile** (lien déjà pointé dans le footer).
 
 ## Réservation en ligne

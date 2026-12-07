@@ -11,14 +11,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.14/lenis.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.14/lenis.min.js"></script>
 
 <!-- ===== SEO à placer dans le <head> en production (démo : noindex tant que les données ne sont pas validées) =====
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="La Pause Coiffure, salon de coiffure homme, enfant et barbier à Joigny (89). Coupe dès 15 €, coupe + barbe, rasage à l'ancienne, contours. Réservez en ligne.">
 <link rel="canonical" href="https://www.lapause-joigny.fr/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="La Pause Coiffure">
+<meta property="og:title" content="La Pause Coiffure — Coiffeur homme &amp; barbier à Joigny (89)">
+<meta property="og:description" content="Coupe homme, dégradé, barbe, rasage à l'ancienne et coupe enfant à Joigny. Réservation en ligne avec Marwen ou Moncef.">
+<meta property="og:url" content="https://www.lapause-joigny.fr/">
+<meta property="og:image" content="https://www.lapause-joigny.fr/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="geo.region" content="FR-89"><meta name="geo.placename" content="Joigny"><meta name="geo.position" content="47.9836;3.3997"><meta name="ICBM" content="47.9836, 3.3997">
 ============================================================================================================= -->
 
 <style>
@@ -302,12 +311,153 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
   .gal .b,.gal .c,.gal .d,.gal .e,.gal .f{grid-column:span 3;grid-row:span 1}
   .book-fields{grid-template-columns:1fr}
   .hero h1{font-size:clamp(2.6rem,11vw,4rem)}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot>div:first-child{grid-column:1/-1}
 }
+
+/* =========================================================================
+   V3 — PERFECTIONNEMENT VISUEL (surcouche : l'identité V2 est conservée)
+   ========================================================================= */
+:root{--gold-grad:linear-gradient(100deg,#b8955f 0%,#f1dcae 38%,#c5a675 62%,#e9d3a3 100%);--led:#f4f1ea;--ease:cubic-bezier(.22,1,.36,1)}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .35s var(--ease) both}
+::view-transition-new(root){animation:vtIn .55s var(--ease) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.985)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(14px)}}
+
+/* Typographie : plus affirmée */
+.hero h1{font-weight:600;letter-spacing:-.025em;font-variation-settings:"opsz" 96}
+.hero h1 em,.shead h2 em,.salon h2 em,.final h2 em{background:var(--gold-grad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldShift 9s ease-in-out infinite alternate;padding-right:.06em}
+@keyframes goldShift{to{background-position:100% 0}}
+.shead h2,.salon h2,.final h2{font-weight:500;letter-spacing:-.018em}
+.shead h2::after{content:"";display:block;width:54px;height:1px;margin-top:1.3rem;background:var(--gold-grad)}
+.shead[style*="center"] h2::after{margin-inline:auto}
+.eyebrow::before{width:9px;height:10px;background:var(--champagne);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);box-shadow:0 0 12px rgba(244,241,234,.6)}
+
+/* LED hexagonales (rappel du plafond du salon) */
+.hexfx{--hxs:150px 259.8px;position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+  --hx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='173.2' viewBox='0 0 100 173.2'%3E%3Cpath d='M53.5 2.0L96.5 26.8M100.0 32.9L100.0 82.6M96.5 88.6L53.5 113.4M46.5 113.4L3.5 88.6M0.0 82.6L0.0 32.9M3.5 26.8L46.5 2.0M3.5 88.6L46.5 113.4M50.0 119.5L50.0 169.2M46.5 175.2L3.5 200.1M-3.5 200.1L-46.5 175.2M-50.0 169.2L-50.0 119.5M-46.5 113.4L-3.5 88.6M103.5 88.6L146.5 113.4M150.0 119.5L150.0 169.2M146.5 175.2L103.5 200.1M96.5 200.1L53.5 175.2M50.0 169.2L50.0 119.5M53.5 113.4L96.5 88.6M3.5 -84.6L46.5 -59.8M50.0 -53.7L50.0 -4.0M46.5 2.0L3.5 26.8M-3.5 26.8L-46.5 2.0M-50.0 -4.0L-50.0 -53.7M-46.5 -59.8L-3.5 -84.6M103.5 -84.6L146.5 -59.8M150.0 -53.7L150.0 -4.0M146.5 2.0L103.5 26.8M96.5 26.8L53.5 2.0M50.0 -4.0L50.0 -53.7M53.5 -59.8L96.5 -84.6M53.5 175.2L96.5 200.1M100.0 206.1L100.0 255.8M96.5 261.8L53.5 286.7M46.5 286.7L3.5 261.8M0.0 255.8L0.0 206.1M3.5 200.1L46.5 175.2' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask:var(--hx) 0 0/var(--hxs);mask:var(--hx) 0 0/var(--hxs)}
+.hexfx::before{content:"";position:absolute;inset:0;background:rgba(244,241,234,.07)}
+.hexfx::after{content:"";position:absolute;inset:-50%;background:radial-gradient(closest-side,rgba(255,252,244,.95),rgba(255,248,232,.35) 40%,transparent 70%);width:60%;height:60%;animation:ledSweep 11s ease-in-out infinite;filter:blur(2px)}
+@keyframes ledSweep{0%{transform:translate(-10%,10%)}50%{transform:translate(120%,40%)}100%{transform:translate(-10%,10%)}}
+.hero .hexfx{inset:0 0 auto 0;height:55%;-webkit-mask-image:linear-gradient(#000 10%,transparent);mask-image:linear-gradient(#000 10%,transparent);opacity:.22;mix-blend-mode:soft-light}
+.hero .hexfx::before{display:none}
+.final .hexfx{opacity:.35;-webkit-mask-image:var(--hx),radial-gradient(60% 80% at 50% 30%,#000,transparent);mask-image:var(--hx),radial-gradient(60% 80% at 50% 30%,#000,transparent);-webkit-mask-size:var(--hxs),100% 100%;mask-size:var(--hxs),100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect}
+.final .wrap{position:relative;z-index:2}
+.ledline{height:1px;background:linear-gradient(90deg,transparent,rgba(244,241,234,.0) 10%,rgba(244,241,234,.9) 50%,rgba(244,241,234,0) 90%,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:ledRun 6s linear infinite;opacity:.6}
+@keyframes ledRun{from{background-position:-40% 0}to{background-position:140% 0}}
+
+/* Profondeur des photos */
+.hero-bg img{transform:scale(1.08);transform-origin:50% 40%;will-change:transform}
+.hero-in{will-change:transform,opacity}
+.hero-bg::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 22vw rgba(0,0,0,.55)}
+.depth{position:relative;overflow:hidden;isolation:isolate}
+.depth img{transform:scale(1.14);will-change:transform}
+.depth::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.08),transparent 35%,transparent 70%,rgba(0,0,0,.35));z-index:1}
+.tilt{transform-style:preserve-3d;transition:transform .6s var(--ease)}
+.salon .fig{box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px var(--line)}
+.salon .fig::before{content:"";position:absolute;inset:-14px 14px 14px -14px;border:1px solid rgba(197,166,117,.35);z-index:-1}
+
+/* Prestations : carte qualitative */
+.carte{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
+.carte-col{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)),var(--panel);border:1px solid var(--line);padding:clamp(24px,3vw,38px);overflow:hidden;transition:border-color .4s,transform .6s var(--ease)}
+.carte-col:hover{border-color:rgba(197,166,117,.45)}
+.carte-col::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:var(--gold-grad);opacity:.7}
+.carte-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.4rem}
+.carte-head h3{font-size:clamp(1.6rem,2.4vw,2.1rem);font-style:italic}
+.carte-head .no{display:block;font-family:var(--ui);font-style:normal;font-size:.66rem;letter-spacing:.3em;color:var(--champagne);margin-bottom:.4rem}
+.acc{width:88px;height:88px;flex:none;color:var(--champagne-2);filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(244,241,234,.12));transform:perspective(400px) rotateY(-18deg) rotateX(8deg);transition:transform .8s var(--ease)}
+.carte-col:hover .acc{transform:perspective(400px) rotateY(12deg) rotateX(-4deg) translateZ(10px)}
+.carte-head h3{white-space:nowrap}
+.carte ul{list-style:none;margin:0;padding:0}
+.carte li{padding:1rem 0;border-top:1px solid var(--line)}
+.carte .row1{display:flex;align-items:baseline;gap:.8rem}
+.carte .nm{font-size:1.04rem;color:var(--ivoire)}
+.carte .dots{flex:1;border-bottom:1px dotted rgba(243,238,229,.22);transform:translateY(-4px)}
+.carte .px{font-family:var(--display);font-size:1.55rem;font-weight:600;color:var(--champagne-2);font-variant-numeric:lining-nums}
+.carte .row2{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.25rem;font-size:.8rem;color:var(--muted)}
+.carte .bk{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--champagne-2);background:none;border:0;padding:.2rem 0;cursor:pointer;border-bottom:1px solid transparent;transition:.3s;font-family:var(--ui)}
+.carte .bk:hover{border-bottom-color:var(--champagne)}
+
+/* Équipe */
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,420px));justify-content:center;gap:clamp(18px,3vw,40px)}
+.mate{position:relative;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.mate .ph{position:relative;aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 35%,rgba(197,166,117,.14),transparent 70%),linear-gradient(180deg,#1d1c1a,#121211)}
+.mate .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mate .ph .hexfx{opacity:.18}
+.mate .mono{position:relative;z-index:2;width:46%;aspect-ratio:1/1.1547;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--gold-grad);padding:2px}
+.mate .mono span{width:100%;height:100%;display:grid;place-items:center;clip-path:inherit;background:#151514;font-family:var(--display);font-size:clamp(3rem,7vw,4.6rem);font-style:italic;color:var(--champagne-2)}
+.mate .soon{position:absolute;bottom:1rem;left:0;right:0;text-align:center;z-index:2;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.mate .bd{padding:1.4rem 1.5rem 1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.mate h3{font-size:2rem}
+.mate .role{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+
+/* Galerie immersive */
+.gal button{transition:transform .7s var(--ease)}
+.gal button .zoom{position:absolute;right:12px;bottom:12px;z-index:2;width:34px;height:34px;border:1px solid rgba(243,238,229,.35);border-radius:50%;display:grid;place-items:center;color:var(--ivoire);opacity:0;transform:scale(.8);transition:.4s var(--ease);background:rgba(17,17,17,.5);backdrop-filter:blur(6px)}
+.gal button:hover .zoom,.gal button:focus-visible .zoom{opacity:1;transform:none}
+.visite{margin-top:clamp(34px,5vw,60px)}
+.visite-h{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
+.visite-h p{font-family:var(--display);font-style:italic;font-size:1.4rem}
+.visite-h .ctl{display:flex;gap:.5rem}
+.visite-h .ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ivoire);cursor:pointer;transition:.3s}
+.visite-h .ctl button:hover{border-color:var(--champagne);color:var(--champagne-2)}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;cursor:grab}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 clamp(220px,26vw,340px);aspect-ratio:3/4;scroll-snap-align:start;border:0;padding:0;background:var(--panel);overflow:hidden;cursor:zoom-in;position:relative}
+.strip img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.strip button:hover img{transform:scale(1.06)}
+.lb{flex-direction:column;gap:1rem;cursor:default}
+.lb img{transition:opacity .35s ease}
+.lb .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(17,17,17,.6);color:var(--ivoire);cursor:pointer;font-size:1.3rem}
+.lb .prev{left:max(14px,2vw)}.lb .next{right:max(14px,2vw)}
+.lb .meta{display:flex;gap:1.2rem;align-items:baseline;color:var(--muted);font-size:.82rem;max-width:92vw;text-align:center}
+.lb .meta b{font-family:var(--display);font-weight:500;color:var(--champagne-2);font-size:1rem;font-variant-numeric:tabular-nums}
+
+/* FAQ locale */
+.faq{max-width:860px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;padding:1.25rem 0;font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--ui);color:var(--champagne-2);transition:transform .35s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);padding:0 0 1.3rem;max-width:68ch}
+.ai-note{font-size:.72rem;color:var(--muted);margin-top:1rem}
+
+@media (max-width:980px){
+  .carte{grid-template-columns:1fr}
+  .team{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .team{grid-template-columns:1fr}
+  .mate .ph{aspect-ratio:5/4}
+  .mate .mono{width:34%}
+  .acc{width:70px;height:70px}
+  .lb .nav-b{top:auto;bottom:max(18px,env(safe-area-inset-bottom));transform:none}
+  .hero .hexfx{height:48%}
+}
+@media (prefers-reduced-motion:reduce){
+  .hexfx::after,.ledline,.hero h1 em,.shead h2 em,.salon h2 em,.final h2 em{animation:none}
+  .hero-bg img,.depth img{transform:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+.hero .hexfx{--hxs:210px 363.7px}
 </style>
 </head>
 <body>
 
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f6f3f"/><stop offset=".35" stop-color="#f4e2b8"/><stop offset=".6" stop-color="#c5a675"/><stop offset="1" stop-color="#6e5430"/></linearGradient>
+<linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3936"/><stop offset=".45" stop-color="#d9d6cf"/><stop offset=".55" stop-color="#8e8b85"/><stop offset="1" stop-color="#2b2a28"/></linearGradient>
+<symbol id="i-ciseaux" viewBox="0 0 80 80"><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M39 46L71 9L47 43Z" fill="url(#gSteel)" stroke="url(#gGold)"/><path d="M38 40L57 4L46 45Z" fill="url(#gSteel)" stroke="url(#gGold)" opacity=".92"/><path stroke="#d9bd88" stroke-width="3" d="M41 44L27.5 57"/><path stroke="#d9bd88" stroke-width="3" d="M43 46L38.5 60.5"/><circle stroke="url(#gGold)" stroke-width="3" cx="22" cy="62" r="7.5"/><circle stroke="url(#gGold)" stroke-width="3" cx="37" cy="68" r="7.5"/><circle cx="42.5" cy="43.5" r="2.6" fill="#f4e2b8"/></g></symbol>
+<symbol id="i-rasoir" viewBox="0 0 80 80"><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 30h40c6 0 10 4 10 9v1c0 2-2 3-4 3H22c-6 0-10-5-10-13z" fill="url(#gSteel)" stroke="url(#gGold)"/><path d="M58 40l10 14c2 3 1 6-2 7l-30 9c-3 1-5-1-4-4l8-12" stroke="url(#gGold)" fill="#1c1a17"/><circle cx="58" cy="40" r="3" fill="#f4e2b8"/><path d="M16 34h34" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></g></symbol>
+<symbol id="i-blaireau" viewBox="0 0 80 80"><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 36c-6-14 4-26 14-26s20 12 14 26z" fill="#2a2622" stroke="url(#gGold)"/><path d="M33 16c-1 6 0 12 2 18M40 12v22M47 16c1 6 0 12-2 18" stroke="#c5a675" stroke-opacity=".55" stroke-width="1.4"/><path d="M28 36h24l-3 8H31z" fill="url(#gGold)" stroke="url(#gGold)"/><path d="M31 44c-2 8-1 18 2 26h14c3-8 4-18 2-26" fill="url(#gSteel)" stroke="url(#gGold)"/></g></symbol>
+<symbol id="i-tondeuse" viewBox="0 0 80 80"><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="27" y="22" width="26" height="50" rx="11" fill="#1f1d1a" stroke="url(#gGold)"/><path d="M25 12h30v10H25z" fill="url(#gSteel)" stroke="url(#gGold)"/><path d="M28 12V7M33 12V7M38 12V7M43 12V7M48 12V7M53 12V7" stroke="url(#gGold)" stroke-width="1.8"/><circle cx="40" cy="40" r="4" stroke="url(#gGold)"/><path d="M33 56h14M33 61h14" stroke="#c5a675" stroke-opacity=".5" stroke-width="1.4"/></g></symbol>
+</defs></svg>
 <div class="demo-flag">Démo V2 · données à valider</div>
 
 <!-- ===== Intro ===== -->
@@ -326,6 +476,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
       <a href="#univers">Univers</a>
       <a href="#galerie">Galerie</a>
       <a href="#prestations">Prestations</a>
+      <a href="#equipe">L'équipe</a>
       <a href="#contact">Contact</a>
       <a href="#reservation" class="btn btn--gold">Réserver</a>
     </nav>
@@ -341,6 +492,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
 <!-- ===== Hero ===== -->
 <section class="hero" aria-label="Accueil">
   <div class="hero-bg"><img src="assets/img/salon-coiffure-joigny-1200.webp" srcset="assets/img/salon-coiffure-joigny-800.webp 800w, assets/img/salon-coiffure-joigny-1200.webp 1200w, assets/img/salon-coiffure-joigny-1600.webp 1600w, assets/img/salon-coiffure-joigny.webp 2369w" sizes="100vw" width="2369" height="2400" fetchpriority="high" decoding="async" alt="Salon La Pause Coiffure à Joigny : fauteuils de coiffure, mur en marbre noir, miroirs LED et plafond à néons hexagonaux"></div>
+  <div class="hexfx" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <p class="eyebrow" data-hero>Salon de coiffure &amp; barbier — Joigny (89)</p>
     <h1 aria-label="Votre style. Votre moment. Votre pause.">
@@ -372,14 +524,14 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
       <p class="eyebrow reveal">La maison</p>
       <h2 class="reveal">Une parenthèse,<br><em>loin du bruit</em></h2>
       <p class="reveal">La Pause Coiffure, c'est un lieu pensé dans le moindre détail : plafond nid d'abeille baigné de lumière, marbre noir veiné, chêne chaud. L'adresse où l'on prend le temps — pour une coupe nette comme pour un rasage à l'ancienne.</p>
-      <p class="reveal">Nos coiffeurs vous conseillent selon votre style, votre nature de cheveu et votre quotidien. Produits professionnels, gestes précis, et ce moment pour soi qui donne son nom au salon.</p>
+      <p class="reveal">Marwen et Moncef vous conseillent selon votre style, votre nature de cheveu et votre quotidien. Produits professionnels, gestes précis, et ce moment pour soi qui donne son nom au salon.</p>
       <div class="stats reveal">
-        <div><span class="n">3</span><span class="k">Univers · H / F / Barbier</span></div>
+        <div><span class="n">3</span><span class="k">Homme · Enfant · Barbier</span></div>
         <div><span class="n">6j/7</span><span class="k">Sur &amp; sans RDV</span></div>
         <div><span class="n">89</span><span class="k">Joigny · Yonne</span></div>
       </div>
     </div>
-    <figure class="fig reveal">
+    <figure class="fig depth tilt reveal">
       <img src="assets/img/accueil-salon-chene-1200.webp" srcset="assets/img/accueil-salon-chene-800.webp 800w, assets/img/accueil-salon-chene-1200.webp 1200w, assets/img/accueil-salon-chene.webp 1800w" sizes="(max-width:980px) 92vw, 520px" width="1800" height="2400" loading="lazy" decoding="async" alt="Espace d'accueil du salon La Pause Coiffure à Joigny, mur en lattes de chêne et éclairage hexagonal">
       <figcaption>La Pause Coiffure</figcaption>
     </figure>
@@ -388,6 +540,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
 
 <!-- ===== Univers ===== -->
 <section class="band univers" id="univers">
+  <div class="ledline" aria-hidden="true" style="position:absolute;inset:-1px 0 auto"></div>
   <div class="wrap">
     <div class="shead reveal">
       <p class="eyebrow">Les univers</p>
@@ -400,7 +553,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
         <button class="uni-tab" role="tab" aria-selected="false" data-uni="enfant"><span class="no">02</span><h3>Enfant</h3><span class="meta">Coupe moins de 10 ans</span></button>
         <button class="uni-tab" role="tab" aria-selected="false" data-uni="barbe"><span class="no">03</span><h3>Barbier</h3><span class="meta">Barbe, rasage, gommage</span></button>
       </div>
-      <div class="uni-stage reveal">
+      <div class="uni-stage tilt reveal">
         <img class="on" data-uni="homme" src="assets/img/coiffure-homme-joigny-1200.webp" srcset="assets/img/coiffure-homme-joigny-800.webp 800w, assets/img/coiffure-homme-joigny-1200.webp 1200w, assets/img/coiffure-homme-joigny.webp 1800w" sizes="(max-width:980px) 92vw, 640px" width="1800" height="2400" loading="lazy" decoding="async" alt="Poste de coiffure homme du salon La Pause Coiffure à Joigny">
         <img data-uni="enfant" src="assets/img/poste-coiffure-joigny-1200.webp" srcset="assets/img/poste-coiffure-joigny-800.webp 800w, assets/img/poste-coiffure-joigny-1200.webp 1200w, assets/img/poste-coiffure-joigny.webp 1800w" sizes="(max-width:980px) 92vw, 640px" width="1800" height="2400" loading="lazy" decoding="async" alt="Poste de coiffure du salon à Joigny, miroirs lumineux et marbre noir">
         <img data-uni="barbe" src="assets/img/barbier-joigny-1200.webp" srcset="assets/img/barbier-joigny-800.webp 800w, assets/img/barbier-joigny-1200.webp 1200w, assets/img/barbier-joigny.webp 1800w" sizes="(max-width:980px) 92vw, 640px" width="1800" height="2400" loading="lazy" decoding="async" alt="Coin barbier du salon La Pause Coiffure à Joigny : plan de travail, produits et marbre noir">
@@ -423,31 +576,45 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
       <h2>L'ambiance <em>en images</em></h2>
     </div>
     <div class="gal reveal" id="gal">
-      <button class="a" data-full="assets/img/salon-plafond-hexagonal.webp"><img src="assets/img/salon-plafond-hexagonal-1200.webp" srcset="assets/img/salon-plafond-hexagonal-800.webp 800w, assets/img/salon-plafond-hexagonal-1200.webp 1200w, assets/img/salon-plafond-hexagonal.webp 1800w" sizes="(max-width:760px) 92vw, 480px" width="1800" height="2400" loading="lazy" decoding="async" alt="Vue d'ensemble du salon de coiffure La Pause Coiffure à Joigny, plafond hexagonal lumineux"></button>
-      <button class="b" data-full="assets/img/poste-miroir-led-marbre.webp"><img src="assets/img/poste-miroir-led-marbre-1200.webp" srcset="assets/img/poste-miroir-led-marbre-800.webp 800w, assets/img/poste-miroir-led-marbre-1200.webp 1200w, assets/img/poste-miroir-led-marbre.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Poste de coiffure, miroir LED et mur de marbre"></button>
-      <button class="c" data-full="assets/img/fauteuil-barbier-chene.webp"><img src="assets/img/fauteuil-barbier-chene-1200.webp" srcset="assets/img/fauteuil-barbier-chene-800.webp 800w, assets/img/fauteuil-barbier-chene-1200.webp 1200w, assets/img/fauteuil-barbier-chene.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Fauteuil de barbier le long du mur en chêne, barbier à Joigny"></button>
-      <button class="d" data-full="assets/img/fauteuils-miroirs-lumineux.webp"><img src="assets/img/fauteuils-miroirs-lumineux-1200.webp" srcset="assets/img/fauteuils-miroirs-lumineux-800.webp 800w, assets/img/fauteuils-miroirs-lumineux-1200.webp 1200w, assets/img/fauteuils-miroirs-lumineux.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Fauteuils alignés face aux miroirs lumineux"></button>
-      <button class="e" data-full="assets/img/perspective-salon-reflets.webp"><img src="assets/img/perspective-salon-reflets-1200.webp" srcset="assets/img/perspective-salon-reflets-800.webp 800w, assets/img/perspective-salon-reflets-1200.webp 1200w, assets/img/perspective-salon-reflets.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Perspective du salon La Pause Coiffure et reflets au sol"></button>
-      <button class="f" data-full="assets/img/espace-accueil-attente.webp"><img src="assets/img/espace-accueil-attente-1200.webp" srcset="assets/img/espace-accueil-attente-800.webp 800w, assets/img/espace-accueil-attente-1200.webp 1200w, assets/img/espace-accueil-attente.webp 2250w" sizes="(max-width:760px) 46vw, 380px" width="2250" height="2400" loading="lazy" decoding="async" alt="Espace d'accueil et d'attente du salon de coiffure à Joigny (89)"></button>
+      <button class="a" data-full="assets/img/salon-plafond-hexagonal.webp"><img src="assets/img/salon-plafond-hexagonal-1200.webp" srcset="assets/img/salon-plafond-hexagonal-800.webp 800w, assets/img/salon-plafond-hexagonal-1200.webp 1200w, assets/img/salon-plafond-hexagonal.webp 1800w" sizes="(max-width:760px) 92vw, 480px" width="1800" height="2400" loading="lazy" decoding="async" alt="Vue d'ensemble du salon de coiffure La Pause Coiffure à Joigny, plafond hexagonal lumineux"><span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>
+      <button class="b" data-full="assets/img/poste-miroir-led-marbre.webp"><img src="assets/img/poste-miroir-led-marbre-1200.webp" srcset="assets/img/poste-miroir-led-marbre-800.webp 800w, assets/img/poste-miroir-led-marbre-1200.webp 1200w, assets/img/poste-miroir-led-marbre.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Poste de coiffure, miroir LED et mur de marbre"><span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>
+      <button class="c" data-full="assets/img/fauteuil-barbier-chene.webp"><img src="assets/img/fauteuil-barbier-chene-1200.webp" srcset="assets/img/fauteuil-barbier-chene-800.webp 800w, assets/img/fauteuil-barbier-chene-1200.webp 1200w, assets/img/fauteuil-barbier-chene.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Fauteuil de barbier le long du mur en chêne, barbier à Joigny"><span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>
+      <button class="d" data-full="assets/img/fauteuils-miroirs-lumineux.webp"><img src="assets/img/fauteuils-miroirs-lumineux-1200.webp" srcset="assets/img/fauteuils-miroirs-lumineux-800.webp 800w, assets/img/fauteuils-miroirs-lumineux-1200.webp 1200w, assets/img/fauteuils-miroirs-lumineux.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Fauteuils alignés face aux miroirs lumineux"><span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>
+      <button class="e" data-full="assets/img/perspective-salon-reflets.webp"><img src="assets/img/perspective-salon-reflets-1200.webp" srcset="assets/img/perspective-salon-reflets-800.webp 800w, assets/img/perspective-salon-reflets-1200.webp 1200w, assets/img/perspective-salon-reflets.webp 1800w" sizes="(max-width:760px) 46vw, 380px" width="1800" height="2400" loading="lazy" decoding="async" alt="Perspective du salon La Pause Coiffure et reflets au sol"><span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>
+      <button class="f" data-full="assets/img/espace-accueil-attente.webp"><img src="assets/img/espace-accueil-attente-1200.webp" srcset="assets/img/espace-accueil-attente-800.webp 800w, assets/img/espace-accueil-attente-1200.webp 1200w, assets/img/espace-accueil-attente.webp 2250w" sizes="(max-width:760px) 46vw, 380px" width="2250" height="2400" loading="lazy" decoding="async" alt="Espace d'accueil et d'attente du salon de coiffure à Joigny (89)"><span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>
+    </div>
+    <div class="visite reveal">
+      <div class="visite-h"><p>Visite du salon</p><div class="ctl"><button type="button" id="vPrev" aria-label="Photos précédentes">←</button><button type="button" id="vNext" aria-label="Photos suivantes">→</button></div></div>
+      <div class="strip" id="strip"><button data-full="assets/img/salon.webp"><img src="assets/img/salon-800.webp" srcset="assets/img/salon-800.webp 800w, assets/img/salon-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Le salon vu depuis l'entrée, plafond hexagonal et fauteuils — La Pause Coiffure, Joigny"></button><button data-full="assets/img/galerie-1.webp"><img src="assets/img/galerie-1-800.webp" srcset="assets/img/galerie-1-800.webp 800w, assets/img/galerie-1-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Postes de coiffure, mur de marbre noir et banquette en chêne — La Pause Coiffure, Joigny"></button><button data-full="assets/img/galerie-2.webp"><img src="assets/img/galerie-2-800.webp" srcset="assets/img/galerie-2-800.webp 800w, assets/img/galerie-2-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Entrée du salon, fauteuil de barbier et miroirs LED — La Pause Coiffure, Joigny"></button><button data-full="assets/img/galerie-3.webp"><img src="assets/img/galerie-3-800.webp" srcset="assets/img/galerie-3-800.webp 800w, assets/img/galerie-3-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Coin attente en chêne et anneau lumineux — La Pause Coiffure, Joigny"></button><button data-full="assets/img/galerie-4.webp"><img src="assets/img/galerie-4-800.webp" srcset="assets/img/galerie-4-800.webp 800w, assets/img/galerie-4-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Banquette d'attente, lattes de chêne et miroir rond — La Pause Coiffure, Joigny"></button><button data-full="assets/img/galerie-5.webp"><img src="assets/img/galerie-5-800.webp" srcset="assets/img/galerie-5-800.webp 800w, assets/img/galerie-5-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Poste de coiffure, miroir LED et meuble à outils — La Pause Coiffure, Joigny"></button><button data-full="assets/img/galerie-6.webp"><img src="assets/img/galerie-6-800.webp" srcset="assets/img/galerie-6-800.webp 800w, assets/img/galerie-6-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Perspective du salon sous le plafond hexagonal — La Pause Coiffure, Joigny"></button><button data-full="assets/img/devanture.webp"><img src="assets/img/devanture-800.webp" srcset="assets/img/devanture-800.webp 800w, assets/img/devanture-1200.webp 1200w" sizes="(max-width:760px) 70vw, 340px" width="1800" height="2400" loading="lazy" decoding="async" alt="Vue de l'entrée vitrée depuis l'intérieur du salon — La Pause Coiffure, Joigny"></button></div>
     </div>
   </div>
 </section>
 
 <!-- ===== Prestations ===== -->
 <section class="band presta" id="prestations">
+  <div class="ledline" aria-hidden="true" style="position:absolute;inset:-1px 0 auto"></div>
   <div class="wrap">
     <div class="shead reveal">
       <p class="eyebrow">Prestations &amp; tarifs</p>
       <h2>La carte <em>du salon</em></h2>
-      <p>Tarifs indicatifs, confirmés en salon selon la longueur et la technique.</p>
+      <p>Des prix justes, un geste précis. Choisissez votre prestation et réservez directement le créneau qui vous convient.</p>
     </div>
-    <div class="pr-tabs reveal" role="tablist" aria-label="Catégories de prestations">
-      <button class="pr-tab" role="tab" aria-selected="true" data-pr="h">Homme</button>
-      <button class="pr-tab" role="tab" aria-selected="false" data-pr="b">Barbe &amp; soins</button>
-      <button class="pr-tab" role="tab" aria-selected="false" data-pr="e">Enfant</button>
+    <div class="carte"><article class="carte-col reveal"><div class="carte-head"><h3><span class="no">01</span>Homme</h3><svg class="acc" viewBox="0 0 80 80" aria-hidden="true"><use href="#i-ciseaux"/></svg></div><ul><li><div class="row1"><span class="nm">Coupe</span><span class="dots"></span><span class="px">15 €</span></div><div class="row2"><span>Coiffage &amp; dégradé · 30 min</span><button class="bk" type="button" data-book-svc="coupe">Réserver</button></div></li><li><div class="row1"><span class="nm">Coupe + barbe</span><span class="dots"></span><span class="px">20 €</span></div><div class="row2"><span>La formule complète · 45 min</span><button class="bk" type="button" data-book-svc="coupe-barbe">Réserver</button></div></li><li><div class="row1"><span class="nm">Contour</span><span class="dots"></span><span class="px">5 €</span></div><div class="row2"><span>Entre deux coupes · 15 min</span><button class="bk" type="button" data-book-svc="contour">Réserver</button></div></li></ul></article><article class="carte-col reveal"><div class="carte-head"><h3><span class="no">02</span>Barbe &amp; soins</h3><svg class="acc" viewBox="0 0 80 80" aria-hidden="true"><use href="#i-rasoir"/></svg></div><ul><li><div class="row1"><span class="nm">Barbe seule</span><span class="dots"></span><span class="px">7 €</span></div><div class="row2"><span>Taille &amp; contours · 20 min</span><button class="bk" type="button" data-book-svc="barbe">Réserver</button></div></li><li><div class="row1"><span class="nm">Taille de barbe tondeuse</span><span class="dots"></span><span class="px">5 €</span></div><div class="row2"><span>Sabot zéro · 15 min</span><button class="bk" type="button" data-book-svc="barbe-zero">Réserver</button></div></li><li><div class="row1"><span class="nm">Rasage à l’ancienne</span><span class="dots"></span><span class="px">8 €</span></div><div class="row2"><span>Serviette chaude &amp; rasoir · 30 min</span><button class="bk" type="button" data-book-svc="rasage">Réserver</button></div></li><li><div class="row1"><span class="nm">Gommage visage</span><span class="dots"></span><span class="px">15 €</span></div><div class="row2"><span>Soin du visage · 20 min</span><button class="bk" type="button" data-book-svc="gommage">Réserver</button></div></li></ul></article><article class="carte-col reveal"><div class="carte-head"><h3><span class="no">03</span>Enfant</h3><svg class="acc" viewBox="0 0 80 80" aria-hidden="true"><use href="#i-tondeuse"/></svg></div><ul><li><div class="row1"><span class="nm">Coupe enfant</span><span class="dots"></span><span class="px">12 €</span></div><div class="row2"><span>Moins de 10 ans · 20 min</span><button class="bk" type="button" data-book-svc="coupe-enfant">Réserver</button></div></li></ul></article></div>
+    <p class="pr-note reveal">Durées indicatives · Carte cadeau disponible en salon.</p>
+  </div>
+</section>
+
+<!-- ===== Équipe ===== -->
+<section class="band" id="equipe">
+  <div class="wrap">
+    <div class="shead reveal" style="text-align:center;align-items:center;margin-inline:auto">
+      <p class="eyebrow" style="justify-content:center">L'équipe</p>
+      <h2>Deux coiffeurs, <em>un même soin du détail</em></h2>
+      <p>Choisissez votre coiffeur au moment de réserver — ou laissez-nous vous proposer le premier disponible.</p>
     </div>
-    <ul class="pr-list reveal" id="prList"></ul>
-    <p class="pr-note reveal">Carte cadeau disponible en salon.</p>
+    <div class="team"><article class="mate reveal"><div class="ph"><div class="hexfx" aria-hidden="true"></div><div class="mono"><span>M</span></div><span class="soon">Portrait à venir</span></div>
+      <div class="bd"><div><h3>Marwen</h3><p class="role">Coiffeur · Barbier</p></div><button class="btn btn--line" type="button" data-book-pro="marwen">Réserver</button></div></article><article class="mate reveal"><div class="ph"><div class="hexfx" aria-hidden="true"></div><div class="mono"><span>M</span></div><span class="soon">Portrait à venir</span></div>
+      <div class="bd"><div><h3>Moncef</h3><p class="role">Coiffeur · Barbier</p></div><button class="btn btn--line" type="button" data-book-pro="moncef">Réserver</button></div></article></div>
   </div>
 </section>
 
@@ -487,6 +654,14 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
   </div>
 </section>
 
+<!-- ===== FAQ ===== -->
+<section class="band" id="faq">
+  <div class="wrap">
+    <div class="shead reveal"><p class="eyebrow">Questions fréquentes</p><h2>Bon à savoir <em>avant de venir</em></h2></div>
+    <div class="faq reveal"><details><summary>Où se trouve le salon La Pause Coiffure ?</summary><p>Au 12 rue Gabriel Cortel, 89300 Joigny, dans l'Yonne. Le salon accueille aussi les clients de Migennes, Saint-Julien-du-Sault, Villeneuve-sur-Yonne, Sens et Auxerre.</p></details><details><summary>Combien coûte une coupe homme à Joigny ?</summary><p>La coupe homme est à 15 €, la coupe + barbe à 20 €, la barbe seule à 7 € et la coupe enfant (moins de 10 ans) à 12 €.</p></details><details><summary>Peut-on venir sans rendez-vous ?</summary><p>Oui, selon les disponibilités. Pour être sûr d'avoir votre créneau avec Marwen ou Moncef, réservez en ligne en quelques secondes.</p></details><details><summary>Comment annuler ou déplacer un rendez-vous ?</summary><p>Avec le lien reçu dans l'e-mail de confirmation. L'annulation est gratuite jusqu'à 48 h avant ; passé ce délai, le rendez-vous peut seulement être déplacé.</p></details><details><summary>Puis-je payer en ligne ?</summary><p>Oui, vous pouvez régler en ligne par carte bancaire au moment de réserver, ou payer sur place le jour du rendez-vous.</p></details></div>
+  </div>
+</section>
+
 <!-- ===== Contact ===== -->
 <section class="band contact" id="contact">
   <div class="wrap">
@@ -518,6 +693,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
 
 <!-- ===== Final ===== -->
 <section class="band final">
+  <div class="hexfx" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow reveal" style="justify-content:center">Votre moment</p>
     <h2 class="reveal">Offrez-vous <em>la bonne coupe</em></h2>
@@ -535,7 +711,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
         <p style="margin-top:1.1rem;max-width:34ch">Salon de coiffure homme, enfant &amp; barbier à Joigny (89).</p>
       </div>
       <div><h4>Explorer</h4>
-        <a href="#salon">Le salon</a><a href="#univers">Les univers</a><a href="#galerie">Galerie</a><a href="#prestations">Prestations</a><a href="#reservation">Réserver</a>
+        <a href="#salon">Le salon</a><a href="#univers">Les univers</a><a href="#galerie">Galerie</a><a href="#prestations">Prestations</a><a href="#equipe">L'équipe</a><a href="#faq">FAQ</a><a href="#reservation">Réserver</a>
       </div>
       <div><h4>Contact</h4>
         <p>12 rue Gabriel Cortel<br>89300 Joigny</p><p><a href="tel:+33386000000">03 86 00 00 00</a><br><a href="https://wa.me/33600000000" target="_blank" rel="noopener">WhatsApp</a></p>
@@ -555,14 +731,12 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
   <a href="#reservation" class="btn btn--gold">Réserver</a>
 </nav>
 
-<div class="lb" id="lb" aria-hidden="true"><button class="x" id="lbx" aria-label="Fermer">✕</button><img id="lbimg" src="" alt=""></div>
+<div class="lb" id="lb" aria-hidden="true" role="dialog" aria-label="Galerie photo"><button class="x" id="lbx" aria-label="Fermer">✕</button><button class="nav-b prev" id="lbp" aria-label="Photo précédente">←</button><img id="lbimg" src="" alt=""><button class="nav-b next" id="lbn" aria-label="Photo suivante">→</button><div class="meta"><b id="lbc"></b><span id="lbt"></span></div></div>
 
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"HairSalon","name":"La Pause Coiffure","description":"Salon de coiffure homme, enfant et barbier à Joigny (89).","image":"https://www.lapause-joigny.fr/assets/img/og.jpg","url":"https://www.lapause-joigny.fr/","telephone":"+33386000000","priceRange":"€€","address":{"@type":"PostalAddress","streetAddress":"12 rue Gabriel Cortel","addressLocality":"Joigny","postalCode":"89300","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":47.9836,"longitude":3.3997},"areaServed":["Joigny","Migennes","Sens","Auxerre"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"09:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"09:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:30","closes":"18:00"}]}
-</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HairSalon","name":"La Pause Coiffure","description":"Salon de coiffure homme, enfant et barbier à Joigny (89).","image":"https://www.lapause-joigny.fr/assets/img/og.jpg","url":"https://www.lapause-joigny.fr/","telephone":"+33386000000","priceRange":"€€","address":{"@type":"PostalAddress","streetAddress":"12 rue Gabriel Cortel","addressLocality":"Joigny","postalCode":"89300","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":47.9836,"longitude":3.3997},"areaServed":["Joigny","Migennes","Saint-Julien-du-Sault","Villeneuve-sur-Yonne","Sens","Auxerre"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"09:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"09:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:30","closes":"18:00"}],"@id":"https://www.lapause-joigny.fr/#salon","knowsAbout":["coupe homme","dégradé","taille de barbe","rasage à l'ancienne","coupe enfant"],"paymentAccepted":"Espèces, carte bancaire, paiement en ligne","employee":[{"@type":"Person","name":"Marwen","jobTitle":"Coiffeur barbier"},{"@type":"Person","name":"Moncef","jobTitle":"Coiffeur barbier"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Prestations La Pause Coiffure","itemListElement":[{"@type":"Offer","price":"15","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Coupe homme","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"20","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Coupe + barbe","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"5","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Contour","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"7","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Barbe seule","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"5","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Taille de barbe tondeuse sabot zéro","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"8","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Rasage à l'ancienne","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"15","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Gommage visage","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}},{"@type":"Offer","price":"12","priceCurrency":"EUR","itemOffered":{"@type":"Service","name":"Coupe enfant (moins de 10 ans)","provider":{"@id":"https://www.lapause-joigny.fr/#salon"},"areaServed":"Joigny"}}]},"potentialAction":{"@type":"ReserveAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.lapause-joigny.fr/#reservation","actionPlatform":["http://schema.org/DesktopWebPlatform","http://schema.org/MobileWebPlatform"]},"result":{"@type":"Reservation","name":"Rendez-vous coiffure"}}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Où se trouve le salon La Pause Coiffure ?","acceptedAnswer":{"@type":"Answer","text":"Au 12 rue Gabriel Cortel, 89300 Joigny, dans l'Yonne. Le salon accueille aussi les clients de Migennes, Saint-Julien-du-Sault, Villeneuve-sur-Yonne, Sens et Auxerre."}},{"@type":"Question","name":"Combien coûte une coupe homme à Joigny ?","acceptedAnswer":{"@type":"Answer","text":"La coupe homme est à 15 €, la coupe + barbe à 20 €, la barbe seule à 7 € et la coupe enfant (moins de 10 ans) à 12 €."}},{"@type":"Question","name":"Peut-on venir sans rendez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Oui, selon les disponibilités. Pour être sûr d'avoir votre créneau avec Marwen ou Moncef, réservez en ligne en quelques secondes."}},{"@type":"Question","name":"Comment annuler ou déplacer un rendez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Avec le lien reçu dans l'e-mail de confirmation. L'annulation est gratuite jusqu'à 48 h avant ; passé ce délai, le rendez-vous peut seulement être déplacé."}},{"@type":"Question","name":"Puis-je payer en ligne ?","acceptedAnswer":{"@type":"Answer","text":"Oui, vous pouvez régler en ligne par carte bancaire au moment de réserver, ou payer sur place le jour du rendez-vous."}}]}]}</script>
 
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded',function(){
   "use strict";
   var d=document, w=window;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -620,10 +794,28 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
     // hero image parallax
     var hb=d.querySelector('.hero-bg img');
     if(hb) w.gsap.to(hb,{yPercent:12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    // V3 : profondeur — le texte du hero s'efface, les LED glissent plus vite que la photo
+    w.gsap.to('.hero-in',{yPercent:-18,opacity:.15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    w.gsap.to('.hero .hexfx',{yPercent:-22,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    d.querySelectorAll('.depth img').forEach(function(im){
+      w.gsap.fromTo(im,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}});
+    });
+    d.querySelectorAll('.gal button, .carte-col, .mate').forEach(function(el,k){
+      w.gsap.fromTo(el,{y:(k%3)*14},{y:-(k%3)*10,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}});
+    });
     // safety: reveal anything still hidden after load
     w.addEventListener('load',function(){ w.ScrollTrigger.refresh(); setTimeout(function(){
       d.querySelectorAll('.reveal').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight&&getComputedStyle(el).opacity==='0')w.gsap.set(el,{opacity:1,y:0});});
     },400); });
+  }
+
+  /* ---- V3 : inclinaison 3D des photos (pointeur fin uniquement) ---- */
+  if(!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches){
+    d.querySelectorAll('.tilt').forEach(function(el){
+      el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        el.style.transform='perspective(1100px) rotateY('+(x*6)+'deg) rotateX('+(-y*6)+'deg)';});
+      el.addEventListener('pointerleave',function(){el.style.transform='';});
+    });
   }
 
   /* ---- Univers tabs ---- */
@@ -635,31 +827,30 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
     caps.forEach(function(c){c.hidden=c.dataset.cap!==k;});
   });});
 
-  /* ---- Prestations ---- */
-  var PRESTA={
-    h:[['Coupe','Coupe &amp; coiffage','15 €'],['Coupe + barbe','La formule complète','20 €'],['Contour','Entre deux coupes','5 €']],
-    b:[['Barbe seule','Taille &amp; contours','7 €'],['Taille de barbe tondeuse','Sabot zéro','5 €'],['Rasage à l’ancienne','Au rasoir','8 €'],['Gommage visage','Soin du visage','15 €']],
-    e:[['Coupe enfant','Moins de 10 ans','12 €']]
-  };
-  var prList=d.getElementById('prList');
-  function renderPresta(k){
-    prList.innerHTML=PRESTA[k].map(function(r){
-      return '<li><span class="svc">'+r[0]+'<small>'+r[1]+'</small></span><span class="dots"></span><span class="px">'+r[2]+'</span></li>';
-    }).join('');
-  }
-  d.querySelectorAll('.pr-tab').forEach(function(t){t.addEventListener('click',function(){
-    d.querySelectorAll('.pr-tab').forEach(function(x){x.setAttribute('aria-selected',x===t?'true':'false');});
-    renderPresta(t.dataset.pr);
-  });});
-  renderPresta('h');
-
-  /* ---- Lightbox ---- */
-  var gal=d.getElementById('gal'), lb=d.getElementById('lb'), lbimg=d.getElementById('lbimg'), lbx=d.getElementById('lbx');
-  if(gal){
-    gal.addEventListener('click',function(e){var b=e.target.closest('button[data-full]');if(!b)return;lbimg.src=b.dataset.full;var im=b.querySelector('img');lbimg.alt=im?im.alt:'';lb.classList.add('open');lb.setAttribute('aria-hidden','false');});
-    function closeLb(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');lbimg.src='';}
-    lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbx)closeLb();});
-    d.addEventListener('keydown',function(e){if(e.key==='Escape'){closeLb();}});
+  /* ---- Galerie immersive ---- */
+  var lb=d.getElementById('lb'), lbimg=d.getElementById('lbimg'), lbx=d.getElementById('lbx'), lbc=d.getElementById('lbc'), lbt=d.getElementById('lbt');
+  var shots=[].slice.call(d.querySelectorAll('#gal button[data-full], #strip button[data-full]')), cur=0;
+  function show(k){cur=(k+shots.length)%shots.length;var b=shots[cur],im=b.querySelector('img');lbimg.style.opacity=0;
+    var nx=new Image();nx.onload=function(){lbimg.src=nx.src;lbimg.alt=im?im.alt:'';lbimg.style.opacity=1;};nx.src=b.dataset.full;
+    lbc.textContent=(cur+1)+' / '+shots.length;lbt.textContent=im?im.alt:'';}
+  function openLb(k){show(k);lb.classList.add('open');lb.setAttribute('aria-hidden','false');d.body.style.overflow='hidden';lbx.focus();}
+  function closeLb(){if(!lb.classList.contains('open'))return;lb.classList.remove('open');lb.setAttribute('aria-hidden','true');d.body.style.overflow='';shots[cur]&&shots[cur].focus();}
+  shots.forEach(function(b,k){b.addEventListener('click',function(){if(!dragged)openLb(k);});});
+  lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbx)closeLb();});
+  d.getElementById('lbp').addEventListener('click',function(){show(cur-1);});
+  d.getElementById('lbn').addEventListener('click',function(){show(cur+1);});
+  d.addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1);});
+  var tx=null;lb.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1));tx=null;});
+  var strip=d.getElementById('strip'), dragged=false;
+  if(strip){
+    function step(dir){strip.scrollBy({left:dir*strip.clientWidth*.8,behavior:reduce?'auto':'smooth'});}
+    d.getElementById('vPrev').addEventListener('click',function(){step(-1);});
+    d.getElementById('vNext').addEventListener('click',function(){step(1);});
+    var sx=0,sl=0,down=false;
+    strip.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;down=true;dragged=false;sx=e.clientX;sl=strip.scrollLeft;});
+    w.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>5){dragged=true;strip.style.scrollSnapType='none';}strip.scrollLeft=sl-dx;});
+    w.addEventListener('pointerup',function(){if(!down)return;down=false;strip.style.scrollSnapType='';setTimeout(function(){dragged=false;},0);});
   }
 
   /* ---- horaires du jour ---- */
@@ -695,9 +886,10 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
   function phoneOk(){return STATE.tel.replace(/\D/g,'').length>=9;}
   function mailOk(){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(STATE.email.trim());}
 
+  var PENDING=null;
   function load(){
     fetch(API+'availability').then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(j){CAT=j;render();}).catch(function(){LOADERR=true;render();});
+      .then(function(j){CAT=j;if(PENDING){preset(PENDING);PENDING=null;}else render();}).catch(function(){LOADERR=true;render();});
   }
   function loadSlots(){
     SLOTS=null; render();
@@ -805,8 +997,21 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
     if(bk) bk.addEventListener('click',function(){ERR=''; if(step>1)step--; if(step===5)loadSlots(); else render(); top(); });
     if(rs) rs.addEventListener('click',function(){STATE={cat:null,svc:null,pro:null,date:null,time:null,nom:STATE.nom,tel:STATE.tel,email:STATE.email,pay:'onsite',accept:false};DONE=null;step=1;render();});
   }
+  function preset(o){
+    if(!CAT){PENDING=o;return;}
+    if(o.svc){var sv=CAT.services.filter(function(x){return x.id===o.svc;})[0];if(sv){STATE.cat=sv.cat;STATE.svc=sv.id;}}
+    if(o.pro){STATE.pro=o.pro;}
+    STATE.date=null;STATE.time=null;ERR='';DONE=null;
+    step=!STATE.cat?1:!STATE.svc?2:!STATE.pro?3:4;
+    render();
+  }
+  d.querySelectorAll('[data-book-svc],[data-book-pro]').forEach(function(b){b.addEventListener('click',function(){
+    preset({svc:b.dataset.bookSvc,pro:b.dataset.bookPro});
+    var t=d.getElementById('reservation'), y=t.getBoundingClientRect().top+w.scrollY-70;
+    if(lenis) lenis.scrollTo(t,{offset:-70}); else w.scrollTo({top:y,behavior:reduce?'auto':'smooth'});
+  });});
   render(); load();
-})();
+});
 </script>
 
 </body>
