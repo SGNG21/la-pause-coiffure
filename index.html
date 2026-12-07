@@ -672,7 +672,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
     'Barbier':['Barbe seule — 7 €','Taille tondeuse zéro — 5 €','Rasage à l’ancienne — 8 €','Gommage visage — 15 €'],
     'Enfant':['Coupe enfant (-10 ans) — 12 €']
   };
-  var PROS=['Sans préférence','Coiffeur 1','Coiffeur 2'];
+  var PROS=['Sans préférence','Marwen','Moncef'];
   var STATE={cat:null,svc:null,pro:null,date:null,time:null,nom:'',tel:''};
   var step=1, TITLES=['Catégorie','Prestation','Professionnel','Date','Créneau','Vos coordonnées','Récapitulatif','Confirmation'];
   var body=d.getElementById('bBody');
@@ -697,7 +697,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding-block
       h='<div class="book-step on"><h3>'+STATE.cat+'</h3><p class="q">Sélectionnez votre prestation.</p><div class="choices">'+
         SERVICES[STATE.cat].map(function(s){return '<button class="chip" data-pick="svc" data-v="'+s+'"'+(STATE.svc===s?' aria-pressed="true"':'')+'>'+s+'</button>';}).join('')+'</div></div>';
     } else if(step===3){
-      h='<div class="book-step on"><h3>Avec qui ?</h3><p class="q">Choisissez un professionnel (exemples).</p><div class="choices">'+
+      h='<div class="book-step on"><h3>Avec qui ?</h3><p class="q">Choisissez votre coiffeur.</p><div class="choices">'+
         PROS.map(function(p){return '<button class="chip" data-pick="pro" data-v="'+p+'"'+(STATE.pro===p?' aria-pressed="true"':'')+'>'+p+'</button>';}).join('')+'</div></div>';
     } else if(step===4){
       h='<div class="book-step on"><h3>Quel jour ?</h3><p class="q">Prochaines disponibilités (démo).</p><div class="choices">'+
